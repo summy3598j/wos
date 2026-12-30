@@ -99,13 +99,28 @@ input,select{outline:none;}
 .sc-e b{color:#fbbf24;font-weight:700;}
 .sc-n{text-align:right;color:#f97316;font-weight:700;}
 .sc-t{text-align:right;font-weight:700;}
+.pie-hd{padding:10px 10px 4px;font-size:12px;font-weight:700;color:#93c5fd;}
+.pie-hd span{display:block;font-size:10px;font-weight:400;color:#94a3b8;}
+.pie-svg{display:block;width:240px;height:240px;margin:4px auto;}
+.pie-svg path,.pie-svg circle{cursor:pointer;transition:opacity .15s;}
+.pie-svg text{font-size:11px;font-weight:700;fill:#0d1b2a;text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.pie-l{margin:6px 8px 0;border:1px solid #1e3a5c;border-radius:9px;overflow:hidden;}
+.pie-r{display:grid;grid-template-columns:12px 1fr 60px 52px;gap:8px;align-items:center;width:100%;padding:7px 10px;background:#112233;border-top:1px solid #1e3a5c;font-size:12px;color:#e2e8f0;text-align:left;font-variant-numeric:tabular-nums;font-family:inherit;}
+.pie-r:first-child{border-top:none;}
+.pie-r i{width:12px;height:12px;border-radius:3px;}
+.pie-r span{overflow-wrap:anywhere;min-width:0;}
+.pie-r b{text-align:right;}
+.pie-r em{text-align:right;font-style:normal;color:#94a3b8;}
+.pie-r.sub{padding-left:30px;font-size:11px;color:#94a3b8;}
+.pie-r.on{background:#1e3a5c;}
+.dim{opacity:.3;}
 .empty{padding:24px 12px;text-align:center;font-size:12px;color:#64748b;}
 </style>
 </head>
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v27</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v28</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -123,6 +138,7 @@ input,select{outline:none;}
 <div class="mode-bar">
   <button class="mode-btn" id="m-src" onclick="setTab('src')">入手源</button>
   <button class="mode-btn" id="m-sch" onclick="setTab('sch')">スケジュール</button>
+  <button class="mode-btn" id="m-pie" onclick="setTab('pie')">比率</button>
 </div>
 
 <div id="tab-src">
@@ -147,6 +163,8 @@ input,select{outline:none;}
   <div class="foot">日付は日本時間9:00（UTC 0:00）切り替え。累計は所持数を含みます。個数は期待値で、小数は表示時に四捨五入しています。</div>
 </div>
 
+<div id="tab-pie" style="display:none;"><div id="pie"></div></div>
+
 <div id="help-modal" onclick="if(event.target===this)hideModal(this.id)">
   <div class="help-box">
     <div class="help-ttl">📅 火晶取得スケジュール 使い方</div>
@@ -155,6 +173,7 @@ input,select{outline:none;}
     <div class="help-sec"><h3>錬成実験室の回数</h3><p>画面上部のサーバー日数をもとに、1日の精製回数を日付ごとに自動で切り替えて計算します。切り替わる日は攻略サイトの目安なので、ゲーム内の回数と違う場合は「自動」以外を選んでください。王国番号とサーバー日数は、画面上部の表示をタップすると変更できます。</p></div>
     <div class="help-sec"><h3>合計の見方</h3><p>各入手源の右上に、1回分の合計（毎日のものは1日分、ウィークリーカードは1週分）と、期間中の合計を表示します。</p></div>
     <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
+    <div class="help-sec"><h3>④ 比率</h3><p>開始日から84日間（4週周期と3週周期のイベントが偏りなく入る長さ）の取得数を、入手源ごとの割合で円グラフに表示します。上位6つに色を付け、残りは「その他」にまとめます。</p></div>
     <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1日18件（6件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、6件で平均4個を推定値としています（幅は1件0〜2個で計算）。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
@@ -216,6 +235,9 @@ const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベ�
 // 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
 const MAIN=PRESET.filter(p=>p.kind==='main');
 const ROT_DEF={base:'2026-12-28',idx:0};
+const PIE_DAYS=84; // 4週周期と3週周期の公倍数
+// 円では末尾と先頭が隣り合うため、色覚差の検証を通る6色まで
+const PIE_COL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'],PIE_OTHER='#64748b';
 const DOW=['日','月','火','水','木','金','土'];
 const AGNES=[0,2,3,4,6,8]; // スキルLv0〜5の追加件数
 const LAB_STEPS=[[330,7],[220,6],[150,5]]; // [サーバー日数,1日の精製回数]
@@ -268,7 +290,7 @@ function applyLoaded(d){
   if(toDay(d.end)!==null) s.end=d.end;
   if(!d.v&&toDay(s.end)-toDay(s.start)===89) s.end=toStr(toDay(s.start)+83); // 旧初期値の90日
   s.own=num(d.own);s.goal=num(d.goal);
-  s.tab=d.tab==='sch'?'sch':'src';
+  s.tab=['sch','pie'].includes(d.tab)?d.tab:'src';
   if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
   if(d.rot&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx};
   if(Number.isInteger(d.sv0)) s.sv0=d.sv0;
@@ -419,10 +441,41 @@ function rotSel(){
 }
 function render(){
   $('groups').innerHTML=rotSel()+KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${S.src.filter(s=>s.kind===k).map(srcCard).join('')}</div>`).join('');
-  ['src','sch'].forEach(t=>{$('tab-'+t).style.display=S.tab===t?'':'none';$('m-'+t).className='mode-btn'+(S.tab===t?' on':'');});
+  ['src','sch','pie'].forEach(t=>{$('tab-'+t).style.display=S.tab===t?'':'none';$('m-'+t).className='mode-btn'+(S.tab===t?' on':'');});
   renderCalc();
 }
+function pieData(){
+  const a=toDay(S.start);if(a===null) return null;
+  const per={};
+  for(let d=a;d<a+PIE_DAYS;d++) dayGain(d).items.forEach(({s,v})=>{per[s.id]=(per[s.id]||0)+v;});
+  const rows=S.src.filter(s=>per[s.id]).map(s=>({id:s.id,name:s.name,v:per[s.id]})).sort((x,y)=>y.v-x.v);
+  const total=rows.reduce((t,x)=>t+x.v,0),n=rows.length>PIE_COL.length+1?PIE_COL.length:rows.length;
+  const parts=rows.slice(0,n).map((x,i)=>({...x,c:PIE_COL[i]||PIE_OTHER,sub:[]}));
+  if(rows.length>n) parts.push({id:'_other',name:'その他',v:rows.slice(n).reduce((t,x)=>t+x.v,0),c:PIE_OTHER,sub:rows.slice(n)});
+  return {a,total,parts};
+}
+let pieSel=null;
+function selPie(id){pieSel=pieSel===id?null:id;renderPie();}
+function renderPie(){
+  const P=pieData();
+  if(!P||P.total<=0){$('pie').innerHTML=`<div class="empty">${P?'計上できる入手源がありません。「入手源」タブで個数を設定してください。':'開始日を入力してください'}</div>`;return;}
+  if(!P.parts.some(x=>x.id===pieSel)) pieSel=null;
+  const pct=v=>(v/P.total*100).toFixed(1)+'%',pt=(t,r)=>`${(r*Math.sin(t*2*Math.PI)).toFixed(3)} ${(-r*Math.cos(t*2*Math.PI)).toFixed(3)}`;
+  const dim=x=>pieSel&&pieSel!==x.id?' class="dim"':'';
+  let t=0,marks='',labels='';
+  P.parts.forEach(x=>{
+    const f=x.v/P.total,tip=`<title>${esc(x.name)} ${fmtN(x.v)}個（${pct(x.v)}）</title>`,at=`fill="${x.c}" stroke="#0d1b2a" stroke-width="2" onclick="selPie('${x.id}')"${dim(x)}`;
+    marks+=P.parts.length===1?`<circle r="110" ${at}>${tip}</circle>`:`<path d="M0 0L${pt(t,110)}A110 110 0 ${f>.5?1:0} 1 ${pt(t+f,110)}Z" ${at}>${tip}</path>`;
+    if(f>=.06){const [lx,ly]=pt(t+f/2,P.parts.length===1?0:76).split(' ');labels+=`<text x="${lx}" y="${ly}"${dim(x)}>${pct(x.v)}</text>`;}
+    t+=f;
+  });
+  $('pie').innerHTML=`<div class="pie-hd">入手源ごとの獲得比率<span>${ymd(P.a)}から${PIE_DAYS}日間・合計 ${fmtN(P.total)}個（終了日の設定に関係なく${PIE_DAYS}日で集計）</span></div>
+    <svg class="pie-svg" viewBox="-120 -120 240 240" role="img" aria-label="入手源ごとの獲得比率">${marks}${labels}</svg>
+    <div class="pie-l">${P.parts.map(x=>`<button class="pie-r${pieSel===x.id?' on':''}" onclick="selPie('${x.id}')"><i style="background:${x.c}"></i><span>${esc(x.name)}</span><b>${fmtN(x.v)}個</b><em>${pct(x.v)}</em></button>`+x.sub.map(y=>`<div class="pie-r sub"><i></i><span>${esc(y.name)}</span><b>${fmtN(y.v)}個</b><em>${pct(y.v)}</em></div>`).join('')).join('')}</div>
+    <div class="foot">円グラフや一覧をタップすると、その入手源を強調します。</div>`;
+}
 function renderCalc(){
+  if(S.tab==='pie') renderPie();
   const R=calc();
   $('srv').innerHTML=`${S.kd?`🏰 <b>${S.kd}</b> 王国　`:''}サーバー <b>${today()-S.sv0}</b> 日目`;
   ['day','week','month'].forEach(g=>{$('g-'+g).className=S.gran===g?'on':'';});
