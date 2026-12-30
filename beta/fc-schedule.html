@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>火晶取得スケジュール</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#0d1b2a;color:#e2e8f0;font-family:'Hiragino Sans','Noto Sans JP',sans-serif;max-width:480px;margin:0 auto;min-height:100dvh;overscroll-behavior:none;-webkit-user-select:none;user-select:none;}
+button{cursor:pointer;border:none;outline:none;background:none;}
+input,select{outline:none;}
+.hdr{background:linear-gradient(180deg,#1a3a5c,#0d2238);padding:6px 12px 5px;border-bottom:2px solid #1e4d7a;display:flex;align-items:center;}
+.hdr h1{font-size:14px;font-weight:700;color:#93c5fd;flex:1;}
+.hdr-btn{font-size:12px;font-weight:700;color:#94a3b8;background:#0d2238;border:1px solid #1e3a5c;border-radius:7px;padding:2px 8px;margin-left:5px;}
+.hdr-btn:active{opacity:.7;}
+.buff-strip{background:#112233;padding:5px 10px 6px;border-bottom:1px solid #1e3a5c;}
+.buff-lbl{font-size:10px;color:#64748b;white-space:nowrap;}
+.time-strip{background:#0a1520;padding:5px 12px;border-bottom:1px solid #1e3a5c;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.time-lbl{font-size:10px;color:#475569;}
+.time-val{font-size:14px;font-weight:700;color:#60a5fa;}
+.time-arr{font-size:10px;color:#334155;}
+.time-buf{font-size:13px;font-weight:700;color:#4ade80;}
+.r-card{background:#112233;border:1px solid #1e3a5c;border-radius:9px;overflow:hidden;}
+.r-hdr{display:flex;align-items:center;gap:6px;padding:4px 8px;background:#0d1b2a;}
+.note{font-size:9px;color:#f0c040;}
+.foot{padding:8px 12px 18px;font-size:9px;color:#475569;line-height:1.6;}
+#help-modal,#bkup-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:600;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 10px;}
+.help-box{background:#112233;border-radius:14px;border:2px solid #1e4d7a;max-width:440px;width:100%;padding:16px 15px;}
+.help-ttl{font-size:15px;font-weight:700;color:#93c5fd;margin-bottom:12px;}
+.help-sec{margin-bottom:10px;}
+.help-sec h3{font-size:11px;font-weight:700;color:#3b82f6;margin-bottom:4px;}
+.help-sec p{font-size:11px;color:#94a3b8;line-height:1.6;}
+.help-close{display:block;width:100%;background:#1e3a5c;color:#60a5fa;border-radius:9px;padding:9px;font-size:13px;font-weight:700;margin-top:12px;text-align:center;cursor:pointer;}
+.bkup-ta{width:100%;background:#0a1520;border:1px solid #334155;border-radius:6px;color:#94a3b8;font-size:11px;padding:6px 8px;min-height:70px;resize:none;-webkit-user-select:text;user-select:text;font-family:monospace;margin-top:5px;}
+.bkup-btn{display:block;width:100%;border-radius:8px;padding:8px;font-size:13px;font-weight:700;text-align:center;cursor:pointer;margin-top:6px;background:#1e3a5c;color:#60a5fa;}
+.mode-bar{display:flex;background:#0a1520;border-bottom:1px solid #1e3a5c;}
+.mode-btn{flex:1;padding:6px 0;font-size:12px;font-weight:700;color:#64748b;border-bottom:2px solid transparent;}
+.mode-btn.on{color:#93c5fd;border-bottom-color:#3b82f6;}
+.bkup-btn.restore{background:#1a3a1a;color:#4ade80;border:1px solid #2d5a2d;}
+.plan{background:#0d1b2a;padding:8px 10px;border-bottom:2px solid #1e3a5c;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;}
+.fld{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.fld-top{display:flex;justify-content:space-between;font-size:10px;color:#64748b;}
+.fld-top button{font-size:10px;font-weight:700;color:#60a5fa;}
+.inp{background:#112233;border:1px solid #334155;border-radius:5px;color:#e2e8f0;font-size:14px;font-weight:700;padding:3px 6px;width:100%;height:30px;min-width:0;font-family:inherit;color-scheme:dark;-webkit-user-select:text;user-select:text;}
+.inp[type=number]{text-align:right;}
+.inp:focus{border-color:#3b82f6;}
+.result{background:#112233;padding:8px 10px;border-bottom:1px solid #1e3a5c;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}
+.rs-l{font-size:10px;color:#64748b;}
+.rs-v{font-size:18px;font-weight:700;color:#f97316;line-height:1.3;}
+.rs-s{font-size:10px;color:#94a3b8;line-height:1.5;}
+.ok{color:#4ade80;}
+.ng{color:#f87171;}
+.grp{padding:8px 8px 0;}
+.grp-ttl{font-size:12px;font-weight:700;color:#93c5fd;padding:0 2px 5px;display:flex;justify-content:space-between;}
+.grp-ttl span{color:#f97316;}
+.r-card{margin-bottom:5px;}
+.r-card.off .r-hdr{border-bottom:none;}
+.r-card.off .s-name{color:#64748b;}
+.r-hdr{border-bottom:1px solid #1e3a5c;min-height:34px;}
+.s-chk{display:flex;align-items:center;gap:7px;flex:1;min-width:0;cursor:pointer;}
+.s-chk input{accent-color:#3b82f6;width:17px;height:17px;flex:none;}
+.s-name{font-size:12px;font-weight:700;overflow-wrap:anywhere;}
+.s-sum{font-size:12px;font-weight:700;color:#f97316;white-space:nowrap;}
+.s-del{font-size:11px;color:#f87171;padding:4px 6px;}
+.s-body{padding:6px 8px;}
+.s-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;font-size:11px;color:#94a3b8;}
+.s-row .inp{width:62px;}
+.s-row .inp[type=date]{width:138px;font-size:12px;}
+.s-row select.inp{width:auto;font-size:12px;}
+.s-ref{font-size:10px;color:#64748b;line-height:1.5;margin-top:4px;}
+.add{display:flex;gap:6px;padding:4px 8px 0;}
+.add button{flex:1;background:#1e3a5c;color:#60a5fa;border-radius:8px;padding:9px 0;font-size:12px;font-weight:700;}
+.gran{display:flex;gap:5px;padding:8px 8px 4px;}
+.gran button{flex:1;background:#112233;border:1px solid #1e3a5c;color:#64748b;border-radius:7px;padding:6px 0;font-size:12px;font-weight:700;}
+.gran button.on{background:#1e3a5c;color:#93c5fd;border-color:#3b82f6;}
+.sc{margin:0 8px;border:1px solid #1e3a5c;border-radius:9px;overflow:hidden;}
+.sc-row{display:grid;grid-template-columns:86px 1fr 52px 62px;gap:6px;align-items:center;padding:6px 8px;background:#112233;border-top:1px solid #1e3a5c;font-size:11px;font-variant-numeric:tabular-nums;}
+.sc-row:first-child{border-top:none;background:#0d1b2a;color:#64748b;font-size:10px;}
+.sc-row.goal{background:#1a3a1a;}
+.sc-d{font-weight:700;}
+.sc-e{font-size:10px;color:#94a3b8;line-height:1.5;overflow-wrap:anywhere;min-width:0;}
+.sc-e b{color:#fbbf24;font-weight:700;}
+.sc-n{text-align:right;color:#f97316;font-weight:700;}
+.sc-t{text-align:right;font-weight:700;}
+.empty{padding:24px 12px;text-align:center;font-size:12px;color:#64748b;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v1</span><span id="beta-badge"></span></h1>
+  <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
+  <button class="hdr-btn" onclick="showBackup()">💾</button>
+  <button class="hdr-btn" onclick="clearAll()">クリア</button>
+</div>
+
+<div class="plan">
+  <div class="fld"><div class="fld-top"><span>開始日（この日の分から）</span><button onclick="setToday()">今日</button></div><input class="inp" type="date" id="p-start" onchange="onPlan()"></div>
+  <div class="fld"><div class="fld-top"><span>終了日（この日の分まで）</span></div><input class="inp" type="date" id="p-end" onchange="onPlan()"></div>
+  <div class="fld"><div class="fld-top"><span>現在の所持火晶</span></div><input class="inp" type="number" id="p-own" min="0" inputmode="numeric" placeholder="0" oninput="onPlan()"></div>
+  <div class="fld"><div class="fld-top"><span>目標の火晶数</span></div><input class="inp" type="number" id="p-goal" min="0" inputmode="numeric" placeholder="未設定" oninput="onPlan()"></div>
+</div>
+<div class="result" id="result"></div>
+
+<div class="mode-bar">
+  <button class="mode-btn" id="m-src" onclick="setTab('src')">入手源</button>
+  <button class="mode-btn" id="m-sch" onclick="setTab('sch')">スケジュール</button>
+</div>
+
+<div id="tab-src">
+  <div id="groups"></div>
+  <div class="add">
+    <button onclick="addSrc('daily')">＋ 毎日</button>
+    <button onclick="addSrc('weekly')">＋ 毎週</button>
+    <button onclick="addSrc('event')">＋ イベント</button>
+  </div>
+  <div class="foot">
+    初期値と「参考」の個数は攻略サイト（アルテマ等）の掲載値を検索結果で確認したもので、公式の値ではありません。サーバーの進行度や順位で変わるため、ゲーム内の表示に合わせて書き換えてください。
+  </div>
+</div>
+
+<div id="tab-sch" style="display:none;">
+  <div class="gran">
+    <button id="g-day" onclick="setGran('day')">日</button>
+    <button id="g-week" onclick="setGran('week')">週</button>
+    <button id="g-month" onclick="setGran('month')">月</button>
+  </div>
+  <div id="sched"></div>
+  <div class="foot">日付は日本時間9:00（UTC 0:00）切り替え。累計は所持数を含みます。個数は期待値で、小数は表示時に四捨五入しています。</div>
+</div>
+
+<div id="help-modal" onclick="if(event.target===this)hideModal(this.id)">
+  <div class="help-box">
+    <div class="help-ttl">📅 火晶取得スケジュール 使い方</div>
+    <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
+    <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは次に火晶を受け取る日と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。一覧にないものは下の「＋」で追加できます。</p></div>
+    <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜始まりです。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
+    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です。灯台は1回0〜2個で確率が不明なため、平均1個を仮の値にしています。</p></div>
+    <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
+    <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
+  </div>
+</div>
+
+<div id="bkup-modal" onclick="if(event.target===this)hideModal(this.id)">
+  <div class="help-box">
+    <div class="help-ttl">💾 データのバックアップ・復元</div>
+    <div class="help-sec">
+      <h3>バックアップ</h3>
+      <p>下のテキストをコピーして保存してください。</p>
+      <textarea class="bkup-ta" id="bkup-out" readonly></textarea>
+      <button class="bkup-btn" onclick="copyBackup(this)">コピー</button>
+    </div>
+    <div class="help-sec">
+      <h3>復元</h3>
+      <textarea class="bkup-ta" id="bkup-in" placeholder="ここにバックアップデータを貼り付け"></textarea>
+      <button class="bkup-btn restore" onclick="restoreBackup()">復元する</button>
+    </div>
+    <button class="help-close" onclick="hideModal('bkup-modal')">閉じる</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// kind: daily=毎日 / weekly=毎週(dow 0=日) / event=date から every 週ごと(0=1回のみ)
+// 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
+// ============================================================
+const PRESET=[
+  {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:20,ref:'参考: 270pt・325ptの宝箱で各10個'},
+  {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,n:5,amt:2.1,lo:1,hi:5,ref:'参考: 1日の上限はサーバー日数 約150日〜5回、約220日〜6回、約330日〜7回、火晶Lv10解放後8回'},
+  {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,n:10,amt:1,lo:0,hi:2,ref:'参考: 1回0〜2個、更新は1時・9時・17時。回数と平均は仮の値'},
+  {id:'card',kind:'daily',name:'💳 ウィークリーカード（毎日）',on:false,amt:6,ref:'参考: 毎日受取6個（課金）'},
+  {id:'cardbuy',kind:'weekly',name:'💳 ウィークリーカード（購入時）',on:false,amt:10,dow:1,ref:'参考: 購入時10個。曜日は購入日に合わせる'},
+  {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
+  {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,date:'',every:4,ref:'参考: 個人戦功報酬 最大50個'},
+  {id:'alliance',kind:'event',name:'🤝 同盟大作戦',on:false,amt:0,date:'',every:4,ref:'参考: 最大65個'},
+  {id:'state',kind:'event',name:'👑 最強王国',on:false,amt:0,date:'',every:4,ref:'参考: 最大50個。周期は要確認'},
+  {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,date:'',every:0,ref:'参考: 最大54個。周期は要確認'},
+];
+const KINDS=[['daily','毎日'],['weekly','毎週'],['event','イベント']];
+const DOW=['日','月','火','水','木','金','土'];
+const MAX_DAYS=1096;
+
+// ============================================================
+// DATE（ゲーム内の日付 = UTC日付。通し日数で扱う）
+// ============================================================
+const toDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;const t=Date.UTC(+m[1],m[2]-1,+m[3]);return isNaN(t)?null:t/864e5;};
+const toStr=d=>new Date(d*864e5).toISOString().slice(0,10);
+const today=()=>Math.floor(Date.now()/864e5);
+const dowOf=d=>new Date(d*864e5).getUTCDay();
+const md=d=>{const x=new Date(d*864e5);return `${x.getUTCMonth()+1}/${x.getUTCDate()}`;};
+const ymd=d=>`${new Date(d*864e5).getUTCFullYear()}/${md(d)}（${DOW[dowOf(d)]}）`;
+
+// ============================================================
+// STATE（gh-pages の beta/ 配下では本番と保存データを分ける）
+// ============================================================
+const IS_BETA=location.pathname.includes('/beta/');
+const LS_KEY=IS_BETA?'beta_fcs1':'fcs1';
+if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
+
+const defState=()=>({start:toStr(today()),end:toStr(today()+89),own:0,goal:0,tab:'src',gran:'week',src:PRESET.map(p=>({...p}))});
+let S=defState();
+const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function readSrc(p,d){
+  const s={...p,on:!!d.on,amt:num(d.amt)};
+  if(p.n!==undefined) s.n=Math.round(num(d.n,99));
+  if(p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow)));
+  if(p.kind==='event'){s.date=toDay(d.date)===null?'':d.date;s.every=Math.min(12,Math.round(num(d.every)));}
+  return s;
+}
+function applyLoaded(d){
+  const s=defState();
+  if(toDay(d.start)!==null) s.start=d.start;
+  if(toDay(d.end)!==null) s.end=d.end;
+  s.own=num(d.own);s.goal=num(d.goal);
+  s.tab=d.tab==='sch'?'sch':'src';
+  if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
+  const src=d.src.filter(x=>x&&typeof x==='object');
+  s.src=PRESET.map(p=>{const x=src.find(y=>y.id===p.id);return x?readSrc(p,x):{...p};});
+  src.filter(x=>x.custom&&KINDS.some(k=>k[0]===x.kind)).forEach((x,i)=>{
+    s.src.push(readSrc({id:'c'+i,custom:true,kind:x.kind,name:String(x.name||'追加分').slice(0,30)},x));
+  });
+  S=s;
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(d&&Array.isArray(d.src))applyLoaded(d);}catch(e){}}
+
+// ============================================================
+// MUTATORS
+// ============================================================
+const $=id=>document.getElementById(id);
+function onPlan(){
+  S.start=$('p-start').value;S.end=$('p-end').value;
+  S.own=num($('p-own').value);S.goal=num($('p-goal').value);
+  save();renderCalc();
+}
+function setToday(){S.start=toStr(today());$('p-start').value=S.start;save();renderCalc();}
+function setTab(t){S.tab=t;save();render();}
+function setGran(g){S.gran=g;save();renderCalc();}
+function toggleSrc(id,el){S.src.find(s=>s.id===id).on=el.checked;save();render();}
+function onSrc(id,k,el){
+  const s=S.src.find(x=>x.id===id);
+  s[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);
+  save();renderCalc();
+}
+function addSrc(kind){
+  const name=(prompt('入手源の名前')||'').trim().slice(0,30);
+  if(!name) return;
+  let i=0;while(S.src.some(s=>s.id==='c'+i)) i++;
+  S.src.push(readSrc({id:'c'+i,custom:true,kind,name},{on:true,amt:0,dow:1,date:'',every:0}));
+  save();render();
+}
+function delSrc(id){
+  const s=S.src.find(x=>x.id===id);
+  if(!confirm(`「${s.name}」を削除しますか？`)) return;
+  S.src=S.src.filter(x=>x!==s);save();render();
+}
+
+// ============================================================
+// CALC
+// ============================================================
+const gain=s=>(s.n===undefined?1:s.n)*s.amt;
+function occurs(s,d){
+  if(s.kind==='daily') return true;
+  if(s.kind==='weekly') return dowOf(d)===s.dow;
+  const b=toDay(s.date);
+  if(b===null||d<b) return false;
+  return s.every>0?(d-b)%(s.every*7)===0:d===b;
+}
+function dayGain(d){
+  const items=[];let sum=0;
+  S.src.forEach(s=>{if(s.on&&occurs(s,d)){const v=gain(s);if(v>0){items.push({s,v});sum+=v;}}});
+  return {d,items,sum};
+}
+const EPS=1e-6;
+function calc(){
+  const a=toDay(S.start),b=toDay(S.end);
+  if(a===null||b===null) return {err:'開始日と終了日を入力してください'};
+  if(b<a) return {err:'終了日は開始日以降にしてください'};
+  if(b-a+1>MAX_DAYS) return {err:'期間は3年以内にしてください'};
+  const days=[],per={};let total=0,lo=0,hi=0;
+  for(let d=a;d<=b;d++){
+    const g=dayGain(d);days.push(g);total+=g.sum;
+    g.items.forEach(({s,v})=>{
+      per[s.id]=(per[s.id]||0)+v;
+      const rnd=s.lo!==undefined;
+      lo+=rnd?Math.min(v,s.n*s.lo):v;hi+=rnd?Math.max(v,s.n*s.hi):v;
+    });
+  }
+  let reach=null;
+  if(S.goal>0){
+    let c=S.own;
+    if(c>=S.goal) reach=a-1;
+    else for(let d=a;d<a+MAX_DAYS;d++){c+=dayGain(d).sum;if(c>=S.goal-EPS){reach=d;break;}}
+  }
+  return {a,b,days,per,total,lo,hi,reach};
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const fmtN=v=>Math.round(v).toLocaleString();
+const sel=(v,opts,fn)=>`<select class="inp" onchange="${fn}">${opts.map(o=>`<option value="${o[0]}"${o[0]===v?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+function srcCard(s){
+  const inp=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s[k]||''}" placeholder="0" oninput="onSrc('${s.id}','${k}',this)">`;
+  let row='';
+  if(s.kind==='event') row+=`<span>次回</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
+  if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
+  row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>回 × 平均</span>${inp('amt',0.1)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
+  return `<div class="r-card${s.on?'':' off'}">
+    <div class="r-hdr"><label class="s-chk"><input type="checkbox"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"><span class="s-name">${esc(s.name)}</span></label><span class="s-sum" id="sum-${s.id}"></span>${s.custom?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>
+    ${s.on?`<div class="s-body"><div class="s-row">${row}</div>${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
+  </div>`;
+}
+function render(){
+  $('groups').innerHTML=KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${S.src.filter(s=>s.kind===k).map(srcCard).join('')}</div>`).join('');
+  ['src','sch'].forEach(t=>{$('tab-'+t).style.display=S.tab===t?'':'none';$('m-'+t).className='mode-btn'+(S.tab===t?' on':'');});
+  renderCalc();
+}
+function renderCalc(){
+  const R=calc();
+  ['day','week','month'].forEach(g=>{$('g-'+g).className=S.gran===g?'on':'';});
+  S.src.forEach(s=>{
+    const el=$('sum-'+s.id);
+    if(!s.on){el.textContent='';return;}
+    if(s.kind==='event'&&toDay(s.date)===null) el.innerHTML='<span class="ng">日付未設定</span>';
+    else if(gain(s)<=0) el.innerHTML='<span class="ng">個数未設定</span>';
+    else if(R.err) el.textContent='';
+    else el.textContent=R.per[s.id]?`期間計 ${fmtN(R.per[s.id])}`:'期間内なし';
+  });
+  KINDS.forEach(([k])=>{$('gsum-'+k).textContent=R.err?'':`期間計 ${fmtN(S.src.filter(s=>s.kind===k).reduce((t,s)=>t+(R.per[s.id]||0),0))}`;});
+  if(R.err){
+    $('result').innerHTML=`<div class="ng" style="grid-column:1/-1;font-size:12px;">${R.err}</div>`;
+    $('sched').innerHTML='';return;
+  }
+  const n=R.days.length,end=S.own+R.total;
+  let html=`<div><div class="rs-l">期間中の取得数（${n}日）</div><div class="rs-v">🔥 ${fmtN(R.total)}</div><div class="rs-s">1日平均 ${(R.total/n).toFixed(1)}個${R.hi>R.lo?`<br>幅 ${fmtN(R.lo)}〜${fmtN(R.hi)}`:''}</div></div>
+    <div><div class="rs-l">終了日の所持数</div><div class="rs-v" style="color:#e2e8f0;">${fmtN(end)}</div><div class="rs-s">所持 ${fmtN(S.own)} ＋ 取得 ${fmtN(R.total)}</div></div>`;
+  if(S.goal>0){
+    const diff=end-S.goal,lack=diff<-EPS;
+    const when=R.reach===null?'<span class="ng">3年以内に届きません</span>':R.reach<R.a?'<span class="ok">達成済み</span>':`<span class="${R.reach<=R.b?'ok':'ng'}">${ymd(R.reach)}</span>`;
+    html+=`<div style="grid-column:1/-1;border-top:1px solid #1e3a5c;padding-top:6px;"><div class="rs-l">目標 ${fmtN(S.goal)} の到達日</div><div class="rs-v" style="font-size:16px;">${when}</div><div class="rs-s">${R.reach!==null&&R.reach>=R.a?`開始日から${R.reach-R.a+1}日目・`:''}終了日時点で ${lack?`<span class="ng">${Math.ceil(-diff-EPS).toLocaleString()}個不足</span>（1日あと ${(Math.ceil(-diff/n*10-EPS)/10).toFixed(1)}個必要）`:`<span class="ok">${Math.floor(diff+EPS).toLocaleString()}個余り</span>`}</div></div>`;
+  }
+  $('result').innerHTML=html;
+  if(S.tab==='sch') renderSched(R);
+}
+function renderSched(R){
+  if(R.total<=0){$('sched').innerHTML='<div class="empty">計上できる入手源がありません。「入手源」タブで個数と日付を設定してください。</div>';return;}
+  const rows=[];let cur=null,key=null;
+  R.days.forEach(g=>{
+    const k=S.gran==='day'?g.d:S.gran==='week'?g.d-(dowOf(g.d)+6)%7:toStr(g.d).slice(0,7);
+    if(k!==key){key=k;cur={from:g.d,to:g.d,sum:0,daily:0,ev:[]};rows.push(cur);}
+    cur.to=g.d;cur.sum+=g.sum;
+    g.items.forEach(({s,v})=>{if(s.kind==='daily')cur.daily+=v;else cur.ev.push({d:g.d,s,v});});
+  });
+  let c=S.own;
+  $('sched').innerHTML=`<div class="sc"><div class="sc-row"><span>${{day:'日付',week:'週',month:'月'}[S.gran]}</span><span>内訳</span><span style="text-align:right;">取得</span><span style="text-align:right;">累計</span></div>`+rows.map(r=>{
+    c+=r.sum;
+    const goal=R.reach!==null&&R.reach>=r.from&&R.reach<=r.to;
+    const lab=S.gran==='day'?`${md(r.from)}（${DOW[dowOf(r.from)]}）`:S.gran==='month'?toStr(r.from).slice(0,7).replace('-','/'):r.from===r.to?md(r.from):`${md(r.from)}〜${md(r.to)}`;
+    const ev=r.ev.map(e=>`<b>${S.gran==='day'?'':md(e.d)+' '}${esc(e.s.name)} ${fmtN(e.v)}</b>`);
+    if(r.daily>0) ev.unshift(`毎日分 ${fmtN(r.daily)}`);
+    if(goal) ev.push(`<span class="ok">🎯 ${md(R.reach)} 目標到達</span>`);
+    return `<div class="sc-row${goal?' goal':''}"><span class="sc-d">${lab}</span><span class="sc-e">${ev.join('<br>')}</span><span class="sc-n">+${fmtN(r.sum)}</span><span class="sc-t">${fmtN(c)}</span></div>`;
+  }).join('')+'</div>';
+}
+
+// ============================================================
+// MODALS / BACKUP
+// ============================================================
+function showModal(id){$(id).style.display='flex';}
+function hideModal(id){$(id).style.display='none';}
+function showBackup(){$('bkup-out').value=JSON.stringify(S);$('bkup-in').value='';showModal('bkup-modal');}
+function copyBackup(btn){
+  const ta=$('bkup-out');ta.select();
+  const done=()=>{btn.textContent='コピーしました';setTimeout(()=>btn.textContent='コピー',1500);};
+  if(navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done,()=>{document.execCommand('copy');done();});
+  else{document.execCommand('copy');done();}
+}
+function restoreBackup(){
+  try{
+    const d=JSON.parse($('bkup-in').value.trim());
+    if(!d||!Array.isArray(d.src)) throw 0;
+    applyLoaded(d);save();syncInputs();render();hideModal('bkup-modal');alert('データを復元しました');
+  }catch(e){alert('データの形式が正しくありません');}
+}
+function clearAll(){
+  if(!confirm('全設定をリセットしますか？')) return;
+  try{localStorage.removeItem(LS_KEY);}catch(e){}
+  S=defState();syncInputs();render();
+}
+function syncInputs(){
+  $('p-start').value=S.start;$('p-end').value=S.end;
+  $('p-own').value=S.own||'';$('p-goal').value=S.goal||'';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+load();syncInputs();render();
+</script>
+</body>
+</html>
