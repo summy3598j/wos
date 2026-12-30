@@ -88,7 +88,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v1</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v2</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -135,7 +135,7 @@ input,select{outline:none;}
     <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
     <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは次に火晶を受け取る日と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。一覧にないものは下の「＋」で追加できます。</p></div>
     <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜始まりです。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
-    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です。灯台は1回0〜2個で確率が不明なため、平均1個を仮の値にしています。</p></div>
+    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1回0〜2個で確率が不明なため、平均1個を仮の値にしています。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
   </div>
@@ -169,13 +169,20 @@ const PRESET=[
   {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:20,ref:'参考: 270pt・325ptの宝箱で各10個'},
   {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,n:5,amt:2.1,lo:1,hi:5,ref:'参考: 1日の上限はサーバー日数 約150日〜5回、約220日〜6回、約330日〜7回、火晶Lv10解放後8回'},
   {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,n:10,amt:1,lo:0,hi:2,ref:'参考: 1回0〜2個、更新は1時・9時・17時。回数と平均は仮の値'},
-  {id:'card',kind:'daily',name:'💳 ウィークリーカード（毎日）',on:false,amt:6,ref:'参考: 毎日受取6個（課金）'},
-  {id:'cardbuy',kind:'weekly',name:'💳 ウィークリーカード（購入時）',on:false,amt:10,dow:1,ref:'参考: 購入時10個。曜日は購入日に合わせる'},
+  {id:'agnes',kind:'daily',name:'🎁 アグネス宝箱',on:false,n:0,u:'箱',amt:0.3,ref:'1箱の期待値 0.3個。1日に開ける箱数を入力'},
+  {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
+  {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,date:'',every:4,ref:'参考: 個人戦功報酬 最大50個'},
   {id:'alliance',kind:'event',name:'🤝 同盟大作戦',on:false,amt:0,date:'',every:4,ref:'参考: 最大65個'},
   {id:'state',kind:'event',name:'👑 最強王国',on:false,amt:0,date:'',every:4,ref:'参考: 最大50個。周期は要確認'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,date:'',every:0,ref:'参考: 最大54個。周期は要確認'},
+  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
+  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
+  {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
+  {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
+  {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
+  {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,date:'',every:0,ref:'参考: 3個。周期は未確認'},
 ];
 const KINDS=[['daily','毎日'],['weekly','毎週'],['event','イベント']];
 const DOW=['日','月','火','水','木','金','土'];
@@ -207,7 +214,8 @@ function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 function readSrc(p,d){
   const s={...p,on:!!d.on,amt:num(d.amt)};
   if(p.n!==undefined) s.n=Math.round(num(d.n,99));
-  if(p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow)));
+  if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
+  if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
   if(p.kind==='event'){s.date=toDay(d.date)===null?'':d.date;s.every=Math.min(12,Math.round(num(d.every)));}
   return s;
 }
@@ -219,6 +227,8 @@ function applyLoaded(d){
   s.tab=d.tab==='sch'?'sch':'src';
   if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
   const src=d.src.filter(x=>x&&typeof x==='object');
+  const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
+  if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
   s.src=PRESET.map(p=>{const x=src.find(y=>y.id===p.id);return x?readSrc(p,x):{...p};});
   src.filter(x=>x.custom&&KINDS.some(k=>k[0]===x.kind)).forEach((x,i)=>{
     s.src.push(readSrc({id:'c'+i,custom:true,kind:x.kind,name:String(x.name||'追加分').slice(0,30)},x));
@@ -262,6 +272,7 @@ function delSrc(id){
 // CALC
 // ============================================================
 const gain=s=>(s.n===undefined?1:s.n)*s.amt;
+const gainOn=(s,d)=>gain(s)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
 function occurs(s,d){
   if(s.kind==='daily') return true;
   if(s.kind==='weekly') return dowOf(d)===s.dow;
@@ -271,7 +282,7 @@ function occurs(s,d){
 }
 function dayGain(d){
   const items=[];let sum=0;
-  S.src.forEach(s=>{if(s.on&&occurs(s,d)){const v=gain(s);if(v>0){items.push({s,v});sum+=v;}}});
+  S.src.forEach(s=>{if(s.on&&occurs(s,d)){const v=gainOn(s,d);if(v>0){items.push({s,v});sum+=v;}}});
   return {d,items,sum};
 }
 const EPS=1e-6;
@@ -308,7 +319,8 @@ function srcCard(s){
   let row='';
   if(s.kind==='event') row+=`<span>次回</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
   if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
-  row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>回 × 平均</span>${inp('amt',0.1)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
+  row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
+  if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
   return `<div class="r-card${s.on?'':' off'}">
     <div class="r-hdr"><label class="s-chk"><input type="checkbox"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"><span class="s-name">${esc(s.name)}</span></label><span class="s-sum" id="sum-${s.id}"></span>${s.custom?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>
     ${s.on?`<div class="s-body"><div class="s-row">${row}</div>${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
@@ -326,7 +338,7 @@ function renderCalc(){
     const el=$('sum-'+s.id);
     if(!s.on){el.textContent='';return;}
     if(s.kind==='event'&&toDay(s.date)===null) el.innerHTML='<span class="ng">日付未設定</span>';
-    else if(gain(s)<=0) el.innerHTML='<span class="ng">個数未設定</span>';
+    else if(gain(s)+(s.bonus||0)<=0) el.innerHTML='<span class="ng">個数未設定</span>';
     else if(R.err) el.textContent='';
     else el.textContent=R.per[s.id]?`期間計 ${fmtN(R.per[s.id])}`:'期間内なし';
   });
