@@ -96,7 +96,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v14</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v15</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -142,6 +142,7 @@ input,select{outline:none;}
     <div class="help-ttl">📅 火晶取得スケジュール 使い方</div>
     <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
     <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは火晶を受け取る日（過去の開催日でも可）と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡します。「今週」の表示がゲーム内と違う場合は選び直してください。火晶は週の最終日（日曜）にまとめて計上します。一覧にないものは下の「＋」で追加できます。</p></div>
+    <div class="help-sec"><h3>錬成実験室の回数</h3><p>今日のサーバー日数を入れると、1日の精製回数を日付ごとに自動で切り替えて計算します。切り替わる日は攻略サイトの目安なので、ゲーム内の回数と違う場合は「自動」以外を選んでください。</p></div>
     <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
     <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1回0〜2個で確率が不明なため、平均1個を仮の値にしています。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
@@ -171,12 +172,13 @@ input,select{outline:none;}
 // ============================================================
 // DATA
 // kind: daily=毎日 / weekly=毎週(dow 0=日) / main=主要イベントの週の日曜 / event=date から every 週ごと(0=1回のみ、len=開催日数で date は最終日)
+// auto=回数をサーバー日数から決める（n は使わない）
 // ch=チャプターごとの個数、sel=クリアするチャプターの番号(0始まり)。ch があるときは amt を使わない
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
   {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:20,ref:'参考: 270pt・325ptの宝箱で各10個'},
-  {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,n:5,amt:2.1,lo:1,hi:5,ref:'参考: 1日の上限はサーバー日数 約150日〜5回、約220日〜6回、約330日〜7回、火晶Lv10解放後8回'},
+  {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,auto:true,n:5,amt:2.1,lo:1,hi:5,ref:'自動は攻略サイトの目安（約150日〜5回、約220日〜6回、約330日〜7回）。火晶Lv10解放後は8回を選択'},
   {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,n:10,amt:1,lo:0,hi:2,ref:'参考: 1回0〜2個、更新は1時・9時・17時。回数と平均は仮の値'},
   {id:'agnes',kind:'daily',name:'🎁 アグネス宝箱',on:false,n:0,u:'箱',amt:0.3,ref:'1箱の期待値 0.3個。1日に開ける箱数を入力'},
   {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
@@ -201,6 +203,7 @@ const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベ�
 const MAIN=PRESET.filter(p=>p.kind==='main');
 const ROT_DEF={base:'2026-12-28',idx:0};
 const DOW=['日','月','火','水','木','金','土'];
+const LAB_STEPS=[[330,7],[220,6],[150,5]]; // [サーバー日数,1日の精製回数]
 const MAX_DAYS=1096;
 
 // ============================================================
@@ -221,7 +224,7 @@ const IS_BETA=location.pathname.includes('/beta/');
 const LS_KEY=IS_BETA?'beta_fcs1':'fcs1';
 if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
 
-const defState=()=>({start:toStr(today()),end:toStr(today()+89),own:0,goal:0,tab:'src',gran:'week',rot:{...ROT_DEF},src:PRESET.map(p=>({...p}))});
+const defState=()=>({start:toStr(today()),end:toStr(today()+89),own:0,goal:0,tab:'src',gran:'week',rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,src:PRESET.map(p=>({...p}))});
 let S=defState();
 const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -230,6 +233,7 @@ function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 function readSrc(p,d){
   const s={...p,on:!!d.on,amt:num(d.amt)};
   if(p.n!==undefined) s.n=Math.round(num(d.n,99));
+  if(p.auto!==undefined) s.auto=d.auto===undefined?p.auto:!!d.auto;
   if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
   if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
   if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
@@ -244,6 +248,7 @@ function applyLoaded(d){
   s.tab=d.tab==='sch'?'sch':'src';
   if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
   if(d.rot&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx};
+  if(Number.isInteger(d.sv0)) s.sv0=d.sv0;
   const src=d.src.filter(x=>x&&typeof x==='object');
   const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
   if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
@@ -270,6 +275,8 @@ function setToday(){S.start=toStr(today());$('p-start').value=S.start;save();ren
 function setTab(t){S.tab=t;save();render();}
 function setGran(g){S.gran=g;save();renderCalc();}
 function setRot(i){S.rot={base:toStr(monOf(today())),idx:i};save();render();}
+function setSv(el){S.sv0=today()-Math.round(num(el.value,9999));save();render();}
+function setLab(id,v){const s=S.src.find(x=>x.id===id);s.auto=!v;if(v)s.n=v;save();render();}
 function toggleSrc(id,el){S.src.find(s=>s.id===id).on=el.checked;save();render();}
 function onSrc(id,k,el){
   const s=S.src.find(x=>x.id===id);
@@ -293,8 +300,10 @@ function delSrc(id){
 // ============================================================
 // CALC
 // ============================================================
-const gain=s=>s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):(s.n===undefined?1:s.n)*s.amt;
-const gainOn=(s,d)=>gain(s)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
+const labN=d=>(LAB_STEPS.find(x=>d-S.sv0>=x[0])||[0,0])[1];
+const cnt=(s,d)=>s.n===undefined?1:s.auto?labN(d):s.n;
+const gain=(s,d=today())=>s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):cnt(s,d)*s.amt;
+const gainOn=(s,d)=>gain(s,d)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
 const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
 function occurs(s,d){
   if(s.kind==='daily') return true;
@@ -321,7 +330,7 @@ function calc(){
     g.items.forEach(({s,v})=>{
       per[s.id]=(per[s.id]||0)+v;
       const rnd=s.lo!==undefined;
-      lo+=rnd?Math.min(v,s.n*s.lo):v;hi+=rnd?Math.max(v,s.n*s.hi):v;
+      lo+=rnd?Math.min(v,cnt(s,d)*s.lo):v;hi+=rnd?Math.max(v,cnt(s,d)*s.hi):v;
     });
   }
   let reach=null;
@@ -351,6 +360,12 @@ function srcCard(s){
   if(s.kind==='event') row+=`<span>受取日</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
   if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
   if(s.ch) row+=`<span>1回 <b style="color:#f97316;">${fmtN(gain(s))}</b> 個</span><div class="chs"><span>クリアするチャプター</span>${s.ch.map((v,i)=>`<button class="${s.sel.includes(i)?'on':''}" onclick="toggleCh('${s.id}',${i})"><b>${i+1}</b>${v}個</button>`).join('')}</div>`;
+  else if(s.auto!==undefined){
+    const next=[...LAB_STEPS].reverse().find(x=>S.sv0+x[0]>today());
+    row=`<span>今日はサーバー</span><input class="inp" type="number" min="0" step="1" inputmode="numeric" value="${today()-S.sv0}" onchange="setSv(this)"><span>日目</span><div style="width:100%;"></div><span>1日</span>`
+      +sel(s.auto?0:s.n,[[0,`自動（${labN(today())}回）`],...[5,6,7,8].map(n=>[n,n+'回'])],`setLab('${s.id}',+this.value)`)+`<span>× 平均</span>${inp('amt',0.01)}<span>個</span>`
+      +(s.auto&&next?`<span style="width:100%;color:#60a5fa;">${ymd(S.sv0+next[0])}から${next[1]}回</span>`:'');
+  }
   else row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
   if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
   return `<div class="r-card${s.on?'':' off'}">
