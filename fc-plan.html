@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>火晶・精錬火晶プラン</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#0d1b2a;color:#e2e8f0;font-family:'Hiragino Sans','Noto Sans JP',sans-serif;max-width:480px;margin:0 auto;min-height:100dvh;overscroll-behavior:none;-webkit-user-select:none;user-select:none;}
+button{cursor:pointer;border:none;outline:none;background:none;}
+input,select{outline:none;}
+.hdr{background:linear-gradient(180deg,#1a3a5c,#0d2238);padding:6px 12px 5px;border-bottom:2px solid #1e4d7a;display:flex;align-items:center;}
+.hdr h1{font-size:14px;font-weight:700;color:#93c5fd;flex:1;}
+.hdr-btn{font-size:12px;font-weight:700;color:#94a3b8;background:#0d2238;border:1px solid #1e3a5c;border-radius:7px;padding:2px 8px;margin-left:5px;}
+.hdr-btn:active{opacity:.7;}
+.buff-strip{background:#112233;padding:5px 10px 6px;border-bottom:1px solid #1e3a5c;}
+.buff-lbl{font-size:10px;color:#64748b;white-space:nowrap;}
+.time-strip{background:#0a1520;padding:5px 12px;border-bottom:1px solid #1e3a5c;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.time-lbl{font-size:10px;color:#475569;}
+.time-val{font-size:14px;font-weight:700;color:#60a5fa;}
+.time-arr{font-size:10px;color:#334155;}
+.time-buf{font-size:13px;font-weight:700;color:#4ade80;}
+.r-card{background:#112233;border:1px solid #1e3a5c;border-radius:9px;overflow:hidden;}
+.r-hdr{display:flex;align-items:center;gap:6px;padding:4px 8px;background:#0d1b2a;}
+.note{font-size:9px;color:#f0c040;}
+.foot{padding:8px 12px 18px;font-size:9px;color:#475569;line-height:1.6;}
+#help-modal,#bkup-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:600;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 10px;}
+.help-box{background:#112233;border-radius:14px;border:2px solid #1e4d7a;max-width:440px;width:100%;padding:16px 15px;}
+.help-ttl{font-size:15px;font-weight:700;color:#93c5fd;margin-bottom:12px;}
+.help-sec{margin-bottom:10px;}
+.help-sec h3{font-size:11px;font-weight:700;color:#3b82f6;margin-bottom:4px;}
+.help-sec p{font-size:11px;color:#94a3b8;line-height:1.6;}
+.help-close{display:block;width:100%;background:#1e3a5c;color:#60a5fa;border-radius:9px;padding:9px;font-size:13px;font-weight:700;margin-top:12px;text-align:center;cursor:pointer;}
+.bkup-ta{width:100%;background:#0a1520;border:1px solid #334155;border-radius:6px;color:#94a3b8;font-size:11px;padding:6px 8px;min-height:70px;resize:none;-webkit-user-select:text;user-select:text;font-family:monospace;margin-top:5px;}
+.bkup-btn{display:block;width:100%;border-radius:8px;padding:8px;font-size:13px;font-weight:700;text-align:center;cursor:pointer;margin-top:6px;background:#1e3a5c;color:#60a5fa;}
+.mode-bar{display:flex;background:#0a1520;border-bottom:1px solid #1e3a5c;}
+.mode-btn{flex:1;padding:6px 0;font-size:12px;font-weight:700;color:#64748b;border-bottom:2px solid transparent;}
+.mode-btn.on{color:#93c5fd;border-bottom-color:#3b82f6;}
+.bkup-btn.restore{background:#1a3a1a;color:#4ade80;border:1px solid #2d5a2d;}
+.srv{display:block;width:100%;text-align:center;background:#112233;border-bottom:1px solid #1e3a5c;color:#94a3b8;font-size:12px;padding:5px 10px;}
+.srv b{color:#e2e8f0;font-size:14px;}
+.plan{background:#0d1b2a;padding:8px 10px;border-bottom:2px solid #1e3a5c;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;}
+.fld{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.fld-top{display:flex;justify-content:space-between;font-size:10px;color:#64748b;}
+.fld-top button{font-size:10px;font-weight:700;color:#60a5fa;}
+.inp{background:#112233;border:1px solid #334155;border-radius:5px;color:#e2e8f0;font-size:14px;font-weight:700;padding:3px 6px;width:100%;height:30px;min-width:0;font-family:inherit;color-scheme:dark;-webkit-user-select:text;user-select:text;}
+.inp[type=number]{text-align:right;}
+.inp:focus{border-color:#3b82f6;}
+.result{background:#112233;padding:8px 10px;border-bottom:1px solid #1e3a5c;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}
+.rs-l{font-size:10px;color:#64748b;}
+.rs-v{font-size:18px;font-weight:700;color:#f97316;line-height:1.3;}
+.rs-s{font-size:10px;color:#94a3b8;line-height:1.5;}
+.avg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:10px;color:#94a3b8;}
+.avg>div{background:#0d1b2a;border-radius:7px;padding:4px 8px;}
+.avg b{font-size:15px;color:#f97316;}
+.ok{color:#4ade80;}
+.ng{color:#f87171;}
+.grp{padding:8px 8px 0;}
+.grp-ttl{font-size:12px;font-weight:700;color:#93c5fd;padding:0 2px 5px;display:flex;justify-content:space-between;}
+.grp-ttl span{color:#f97316;}
+.r-card{margin-bottom:5px;}
+.r-card:not(.open) .r-hdr{border-bottom:none;}
+.r-card.off .s-body{opacity:.6;}
+.r-card.off .s-name{color:#64748b;}
+.r-hdr{border-bottom:1px solid #1e3a5c;min-height:34px;}
+.s-chk{display:flex;align-items:center;padding:6px 3px;cursor:pointer;}
+.s-tap{display:flex;align-items:center;gap:7px;flex:1;min-width:0;min-height:32px;padding:0;background:none;border:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer;}
+.s-tap .s-name{flex:1;min-width:0;}
+.s-arw{font-size:9px;color:#64748b;width:12px;text-align:center;}
+.s-chk input{accent-color:#3b82f6;width:17px;height:17px;flex:none;}
+.s-name{font-size:12px;font-weight:700;overflow-wrap:anywhere;}
+.s-sum{font-size:12px;font-weight:700;color:#f97316;white-space:nowrap;}
+.s-sum{text-align:right;line-height:1.25;}
+.s-one{display:block;font-size:11px;color:#e2e8f0;}
+.s-del{font-size:11px;color:#f87171;padding:4px 6px;}
+.s-body{padding:5px 8px;}
+.s-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;font-size:11px;color:#94a3b8;}
+.s-row .inp{width:54px;height:27px;}
+.s-row .inp[type=date]{width:138px;font-size:12px;}
+.s-row select.inp{width:auto;max-width:100%;font-size:12px;}
+.rot{margin:8px 8px 0;padding:7px 8px;background:#112233;border:1px solid #1e4d7a;border-radius:9px;}
+.pt{display:flex;flex-wrap:wrap;align-items:center;gap:5px;max-width:100%;}
+.pt span{white-space:nowrap;}
+.ck{display:flex;align-items:center;gap:4px;margin-right:6px;padding:3px 0;color:#e2e8f0;white-space:nowrap;}
+.ck input{accent-color:#3b82f6;width:17px;height:17px;}
+.ck b{color:#f97316;}
+.nx{color:#60a5fa;font-size:10px;}
+.s-ref{font-size:10px;color:#64748b;line-height:1.5;margin-top:4px;}
+.add{display:flex;gap:6px;padding:4px 8px 0;}
+.add button{flex:1;background:#1e3a5c;color:#60a5fa;border-radius:8px;padding:9px 0;font-size:12px;font-weight:700;}
+.gran{display:flex;gap:5px;padding:8px 8px 4px;}
+.gran button{flex:1;background:#112233;border:1px solid #1e3a5c;color:#64748b;border-radius:7px;padding:6px 0;font-size:12px;font-weight:700;}
+.gran button.on{background:#1e3a5c;color:#93c5fd;border-color:#3b82f6;}
+.sc{margin:0 8px;border:1px solid #1e3a5c;border-radius:9px;overflow:hidden;}
+.sc-row{display:grid;grid-template-columns:86px 1fr 52px 62px;gap:6px;align-items:center;padding:6px 8px;background:#112233;border-top:1px solid #1e3a5c;font-size:11px;font-variant-numeric:tabular-nums;}
+.sc-row:first-child{border-top:none;background:#0d1b2a;color:#64748b;font-size:10px;}
+.sc-row.goal{background:#1a3a1a;}
+.sc-d{font-weight:700;}
+.sc-p{font-size:9px;font-weight:400;color:#64748b;}
+.sc-m{font-size:12px;font-weight:700;color:#93c5fd;}
+.sc-w{display:flex;gap:10px;padding:5px 8px;background:#1e3a5c;color:#93c5fd;font-size:11px;font-weight:700;border-top:1px solid #1e3a5c;}
+.sc-e{font-size:10px;color:#94a3b8;line-height:1.5;overflow-wrap:anywhere;min-width:0;}
+.sc-e b{color:#fbbf24;font-weight:700;}
+.sc-n{text-align:right;color:#f97316;font-weight:700;}
+.sc-t{text-align:right;font-weight:700;}
+.pie-hd{padding:10px 10px 4px;font-size:12px;font-weight:700;color:#93c5fd;}
+.pie-hd span{display:block;font-size:10px;font-weight:400;color:#94a3b8;}
+.pie-svg{display:block;width:240px;height:240px;margin:4px auto;}
+.pie-svg path,.pie-svg circle{cursor:pointer;transition:opacity .15s;}
+.pie-svg text{font-size:11px;font-weight:700;fill:#0d1b2a;text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.pie-l{margin:6px 8px 0;border:1px solid #1e3a5c;border-radius:9px;overflow:hidden;}
+.pie-r{display:grid;grid-template-columns:12px 1fr 60px 52px;gap:8px;align-items:center;width:100%;padding:7px 10px;background:#112233;border-top:1px solid #1e3a5c;font-size:12px;color:#e2e8f0;text-align:left;font-variant-numeric:tabular-nums;font-family:inherit;}
+.pie-r:first-child{border-top:none;}
+.pie-r i{width:12px;height:12px;border-radius:3px;}
+.pie-r span{overflow-wrap:anywhere;min-width:0;}
+.pie-r b{text-align:right;}
+.pie-r em{text-align:right;font-style:normal;color:#94a3b8;}
+.pie-r.sub{padding-left:30px;font-size:11px;color:#94a3b8;}
+.pie-r.on{background:#1e3a5c;}
+.dim{opacity:.3;}
+.pl-c{padding:5px 8px;}
+.pl-c .s-row{margin:3px 0;}
+.pl-w{color:#e2e8f0;}
+.pl-btn{font-size:11px;font-weight:700;color:#60a5fa;background:#1e3a5c;border-radius:6px;padding:5px 10px;}
+.pl-b{display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;border-top:1px solid #1e3a5c;padding:3px 0;}
+.pl-b .s-name{flex:1;min-width:0;color:#e2e8f0;}
+.pl-b.off .s-name{color:#64748b;}
+.pl-b .inp{width:auto;height:27px;font-size:12px;padding:3px 2px;}
+.pl-b button{color:#60a5fa;background:#1e3a5c;border-radius:5px;width:27px;height:27px;font-size:10px;}
+.pl-b button:disabled{opacity:.3;}
+.pl-r{border:1px solid #1e3a5c;border-radius:9px;}
+.pl-pr{grid-column:1/-1;border-top:1px solid #1e3a5c;padding-top:6px;}
+.pl-warn{margin-top:5px;padding:6px 9px;border:1px solid #7c5a1e;border-radius:7px;background:#2a2110;color:#fbbf24;font-size:11px;line-height:1.5;}
+button.pl-k{width:100%;font-family:inherit;}
+.pl-t{width:62px;}
+.s-row .inp.pl-p{flex:1;width:auto;min-width:120px;text-align:left;font-size:11px;font-weight:400;-webkit-user-select:text;user-select:text;}
+.pl-n{display:grid;grid-template-columns:1fr 78px 78px 78px;gap:4px;align-items:center;font-size:10px;color:#94a3b8;margin:3px 0;}
+.pl-n div{display:grid;grid-template-columns:42px 34px;gap:2px;}
+.pl-n .inp{height:26px;font-size:11px;padding:2px 3px;-moz-appearance:textfield;}
+.pl-n .inp::-webkit-inner-spin-button,.pt-r .inp::-webkit-inner-spin-button{display:none;}
+.pt-r{display:grid;grid-template-columns:78px 72px 1fr 1fr;gap:3px 8px;align-items:center;padding:6px 8px;background:#112233;border:1px solid #1e3a5c;border-top:none;font-size:11px;color:#94a3b8;line-height:1.5;font-variant-numeric:tabular-nums;}
+.pt-r b{color:#e2e8f0;}
+.pt-r small{display:block;font-size:9px;}
+.pt-r .inp{height:27px;font-size:12px;}
+.pt-h{background:#0a1520;border-top:1px solid #1e3a5c;font-size:10px;color:#64748b;padding:4px 8px;}
+.pt-b{grid-column:1/-1;color:#4ade80;font-weight:700;}
+.pt-r.hit{background:#12291f;}
+.pl-ov{border-color:#f97316;color:#f97316;}
+.empty{padding:24px 12px;text-align:center;font-size:12px;color:#64748b;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v1</span><span id="beta-badge"></span></h1>
+  <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
+  <button class="hdr-btn" onclick="showBackup()">💾</button>
+  <button class="hdr-btn" onclick="clearAll()">クリア</button>
+</div>
+
+<button class="srv" id="srv" onclick="editSrv()"></button>
+<div class="plan">
+  <div class="fld"><div class="fld-top"><span>開始日（この日の分から）</span><button onclick="setToday()">今日</button></div><input class="inp" type="date" id="p-start" onchange="onPlan()"></div>
+  <div class="fld"><div class="fld-top"><span>終了日（この日の分まで）</span></div><input class="inp" type="date" id="p-end" onchange="onPlan()"></div>
+  <div class="fld"><div class="fld-top"><span>現在の所持火晶</span></div><input class="inp" type="number" id="p-own" min="0" inputmode="numeric" placeholder="0" oninput="onPlan()"></div>
+  <div class="fld"><div class="fld-top"><span>目標の火晶数</span></div><input class="inp" type="number" id="p-goal" min="0" inputmode="numeric" placeholder="未設定" oninput="onPlan()"></div>
+</div>
+<div class="result" id="result"></div>
+
+<div class="mode-bar">
+  <button class="mode-btn" id="m-plan" onclick="setTab('plan')">計画</button>
+  <button class="mode-btn" id="m-src" onclick="setTab('src')">入手源</button>
+  <button class="mode-btn" id="m-sch" onclick="setTab('sch')">スケジュール</button>
+  <button class="mode-btn" id="m-pie" onclick="setTab('pie')">比率</button>
+</div>
+
+<div id="tab-plan"><div id="plan"></div></div>
+
+<div id="tab-src">
+  <div id="groups"></div>
+  <div class="add">
+    <button onclick="addSrc('daily')">＋ 毎日</button>
+    <button onclick="addSrc('weekly')">＋ 毎週</button>
+    <button onclick="addSrc('event')">＋ イベント</button>
+  </div>
+  <div class="foot">
+    初期値と「参考」の個数は攻略サイト（アルテマ等）の掲載値を検索結果で確認したもので、公式の値ではありません。サーバーの進行度や順位で変わるため、ゲーム内の表示に合わせて書き換えてください。
+  </div>
+</div>
+
+<div id="tab-sch" style="display:none;">
+  <div class="gran">
+    <button id="g-day" onclick="setGran('day')">日</button>
+    <button id="g-week" onclick="setGran('week')">週</button>
+    <button id="g-month" onclick="setGran('month')">月</button>
+  </div>
+  <div id="sched"></div>
+  <div class="foot">日付は日本時間9:00（UTC 0:00）切り替え。累計は所持数を含みます。個数は期待値で、小数は表示時に四捨五入しています。</div>
+</div>
+
+<div id="tab-pie" style="display:none;"><div id="pie"></div></div>
+
+<div id="help-modal" onclick="if(event.target===this)hideModal(this.id)">
+  <div class="help-box">
+    <div class="help-ttl">🧪 火晶・精錬火晶プラン 使い方</div>
+    <div class="help-sec"><h3>計画タブ</h3><p>入手源から計算した週ごとの獲得火晶（月曜〜日曜）を使い、精錬火晶のスーパー精製とFC6〜8の建築の計画を立てます。「自動」は、目標の建築がすべて終わる週が最も早い回数を選びます。同じ週に終わるなら、火晶が多く残る回数です。</p></div>
+    <div class="help-sec"><h3>スーパー精製のルール</h3><p>週の上限は100回で、月曜にリセットします。毎日の最初の1回は火晶が半額です。週の累計20回ごとに消費と確率が変わります。週20回までは、毎日1回を守れば残りはどの曜日でも消費は同じです。週21回以上は、初日に（回数−6）回、残り6日は1回ずつが最も安くなります。開始日が週の途中のときは、1週目の半額を残り日数分だけで計算します。</p></div>
+    <div class="help-sec"><h3>確率</h3><p>計画は期待値で計算するため、実際は前後します。「目標の精錬火晶に届く確率」は、計画の回数を完了週まで続けた場合の確率で、90%未満のときは「1週ずれる可能性あり」と表示します。火晶が足りず回数を減らした週は、減らした回数で計算します。</p></div>
+    <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。日平均・週平均・月平均は、期間中の取得数を日数で割った値と、その7日分・30日分です。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
+    <div class="help-sec"><h3>② 入手源</h3><p>見出しをタップすると詳細が開閉します。左のチェックは計算に入れるかどうかの切り替えで、チェックを入れると詳細も開きます。自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡し、「今週の主要イベント」を選ぶと固定イベントの日程が自動で決まります。火晶は、主要イベントは週の日曜、そのほかのイベントは開催の最終日にまとめて計上します。日付や個数が未設定のものは計上されません。一覧にないものは下の「＋」で追加できます。</p></div>
+    <div class="help-sec"><h3>錬成実験室の回数</h3><p>画面上部のサーバー日数をもとに、1日の精製回数を日付ごとに自動で切り替えて計算します。切り替わる日は攻略サイトの目安なので、ゲーム内の回数と違う場合は「自動」以外を選んでください。王国番号とサーバー日数は、画面上部の表示をタップすると変更できます。</p></div>
+    <div class="help-sec"><h3>合計の見方</h3><p>各入手源の右上に、1回分の合計（毎日のものは1日分、ウィークリーカードは1週分）と、期間中の合計を表示します。</p></div>
+    <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
+    <div class="help-sec"><h3>④ 比率</h3><p>開始日から84日間（4週周期と3週周期のイベントが偏りなく入る長さ）の取得数を、入手源ごとの割合で円グラフに表示します。約5%以上の入手源を個別に色分けし、それ未満は「その他」にまとめます。</p></div>
+    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1日18件（6件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、6件で平均4個を推定値としています（幅は1件0〜2個で計算）。</p></div>
+    <div class="help-sec"><h3>計算に含まないもの</h3><p>建築時間、生肉・木材などの資材、火晶煤などの別アイテムは含みません。「入手源」「スケジュール」「比率」と画面上部の結果は、精製と建築で使う前の取得数です。</p></div>
+    <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
+  </div>
+</div>
+
+<div id="bkup-modal" onclick="if(event.target===this)hideModal(this.id)">
+  <div class="help-box">
+    <div class="help-ttl">💾 データのバックアップ・復元</div>
+    <div class="help-sec">
+      <h3>バックアップ</h3>
+      <p>下のテキストをコピーして保存してください。</p>
+      <textarea class="bkup-ta" id="bkup-out" readonly></textarea>
+      <button class="bkup-btn" onclick="copyBackup(this)">コピー</button>
+    </div>
+    <div class="help-sec">
+      <h3>復元</h3>
+      <textarea class="bkup-ta" id="bkup-in" placeholder="ここにバックアップデータを貼り付け"></textarea>
+      <button class="bkup-btn restore" onclick="restoreBackup()">復元する</button>
+    </div>
+    <button class="help-close" onclick="hideModal('bkup-modal')">閉じる</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// kind: daily=毎日 / weekly=毎週(dow 0=日) / main=主要イベントの週の日曜 / event=date から every 週ごと(0=1回のみ、len=開催日数で date は最終日)
+// at=主要イベント w の週の dow 曜日が最終日(計上日)、fixed=date と every を変更不可にする
+// base+ag=1日の件数(固定分＋アグネススキル)、amt は per 件あたりの平均
+// parts=内訳。個数は pv[k]、max=上限、st(段階ごとの報酬)があるときは pv[k]=到達段階で、そこまでの合計。sl=段階の名前
+// auto=回数をサーバー日数から決める（n は使わない）
+// ch=選択肢ごとの個数、chl=その名前(チェックボックス)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
+// tbl=[試練名, 難易度(DIFF)順の最大報酬]、tr/df=選んだ試練と難易度。tr=-1 は手入力で amt を使う
+// 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
+// ============================================================
+const PRESET=[
+  {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:20,ref:'参考: 270pt・325ptの宝箱で各10個'},
+  {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,auto:true,n:5,amt:2.1,lo:1,hi:5,ref:'自動は攻略サイトの目安（約150日〜5回、約220日〜6回、約330日〜7回）。火晶Lv10解放後は8回を選択'},
+  {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,base:18,ag:0,per:6,amt:4,lo:0,hi:2,ref:'1日18件（6件×3回）。平均は体感による推定で、公開値ではありません'},
+  {id:'agnes',kind:'daily',name:'🎁 アグネス宝箱',on:false,n:0,u:'箱',amt:0.3,ref:'1箱の期待値 0.3個。1日に開ける箱数を入力'},
+  {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
+  {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
+  {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
+  {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ（最大100）',max:100}],pv:{pre:5,shop:0}},
+  {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ck:['pt'],o:{win:0,star:0,place:5},ref:'個数は攻略サイトの表の値。もらえない報酬はチェックを外す'},
+  {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0,ck:['mon','fri'],o:{place:11},ref:'個数は攻略サイトの参考値で、開催回数によって増えるとされています。違う場合はチェックを外して「その他」に入力'},
+  {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,parts:[{k:'stg',l:'バルド宝箱',st:[20,0,30]}],pv:{stg:0}},
+  {id:'trade',kind:'event',name:'🚚 雪原行商',on:false,amt:0,at:{w:['alliance'],dow:6,len:6},ref:'同盟大作戦と同時開催。1週間にもらえる合計を入力'},
+  {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},old:3,ck:['ex'],o:{lv:0},ref:'攻略サイトの交換表の値。自動はサーバー約330日から49個。火晶Lv10解放後は選び直し。上限まで交換しない場合はチェックを外して「その他」に入力'},
+  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5},ch:[80,50,350],chl:['1日','2日','最終'],sel:[]},
+  {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,at:{w:['state'],dow:0,len:1},pv:{gat:7,spd:7,buy:0},
+    parts:[{k:'gat',l:'ミッション 資源採集',sl:['10M','20M','30M','40M','50M','60M','70M'],st:[2,2,2,2,2,2,2]},{k:'spd',l:'ミッション 加速消費',sl:['1,000分','2,000分','3,000分','4,000分','5,000分','6,000分','7,000分'],st:[2,2,2,2,2,2,2]},
+      {k:'buy',l:'リーグショップ',n:'回',st:Array(15).fill(6)}],ref:'ミッションは各段階2個。ショップは6個ずつ、15回まで'},
+  {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,at:{w:['alliance'],dow:6,len:2},ref:'課金額で変わるため、もらえる数を入力'},
+  {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},parts:[{k:'stg',l:'到達',n:'チャプター',st:[6,8,16,20,48,72,72,72,72,72]}],pv:{stg:0},ref:'公式Wikiのチャプター報酬の合計'},
+  {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,at:{w:['koi'],dow:6,len:1},pv:{win:6,item:3,pt:1},ref:'ゲーム内の報酬詳細の個数。対決は戦略ポイントが0でない回数',
+    parts:[{k:'win',l:'対決',n:'回',st:[5,5,10,10,10,10]},{k:'item',l:'投下アイテム',sl:['5個使用','10個使用','15個使用'],st:[5,5,10]},{k:'pt',l:'戦略ポイント',sl:['25,000到達'],st:[10]}]},
+  {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},ck:['pt'],o:{al:0,pt:0},ref:'個人戦功報酬。個数は攻略サイトの表の値'},
+  {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,fixed:true,date:'2026-12-28',every:3,len:3,tr:0,df:0,
+    tbl:[['勇者試練',[0,0,0,45,54]],['エピック試練',[56,58,60,63,65]],['伝説試練',[67,69,71,73]]],ref:'達成報酬の最大値（攻略サイトの表のLv.50。現在はLv.25で到達する前提）。伝説試練のHELLは個数の情報がないため手入力'},
+  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ck:['lucky'],o:{nm:4},ref:'不定期開催（攻略サイトでは月1〜2回・2日間）のため、パックを交換する日と間隔を入力。無課金で集まる火晶煤は1回の開催で25個（ダイヤ7,500込み）なので、煤50個のパックは2回の開催で1つ。個数は宝箱を期待値12.8個で計算した値で、中身はサーバーの進行度で変わります'},
+];
+// 報酬ごとにチェックで有効・無効を選ぶ入手源。sel=条件の選択肢、items=[キー, 名前, 個数(選択した条件, 日付), 項目専用の選択肢]
+// s.ck=有効な項目、s.o=選択中の番号。amt は「その他」として加算(noAmt なら欄なし)
+const RK=['1位','2位','3〜5位','6〜10位','11〜20位','21〜50位'];
+const AL_STAR=[[10,15,20,25],[5,10,15,20]]; // [勝敗][スターレベル]
+const AL_RANK=[ // [勝敗][スターレベル][順位]
+  [[40,30,25,20,15,10],[50,40,30,25,20,15],[60,50,40,30,25,20],[70,60,50,40,30,25]],
+  [[30,25,20,15,10,5],[40,30,25,20,15,10],[50,40,30,25,20,15],[60,50,40,30,25,20]]];
+const KOI_RANK=[100,80,60,50,36,24,12,8,8,6,5,5];
+const CY_PT=[[50,40,30,20,10],[40,30,20,15,10],[30,20,15,10,5]]; // [同盟順位][戦功]
+const FC_BOX=12.8; // 火晶宝箱の期待値: 5個55% 10個27% 20個10.5% 50個5.5% 100個1.5% 200個0.5%
+const OPT={
+  alliance:{noAmt:true,sel:{win:['勝利','敗北・引き分け'],star:['スターレベル1〜2','スターレベル3〜5','スターレベル6〜9','スターレベル10以上']},items:[
+    ['pt','月曜 個人ポイント12.5万',()=>15],
+    ['star','スターレベル報酬',o=>AL_STAR[o.win][o.star]],
+    ['rank','同盟内ランキング',o=>AL_RANK[o.win][o.star][o.place],{place:RK}]]},
+  koi:{sel:{},items:[
+    ['mon','月曜 25万pt',()=>18],
+    ['fri','金曜 28.9万pt',()=>18],
+    ['rank','全王国ランキング',o=>KOI_RANK[o.place],{place:['1位','2位','3位','4〜5位','6〜10位','11〜20位','21〜50位','51〜100位','101〜150位','151〜300位','301〜500位','501〜1000位']}]]},
+  // [自動, 火晶Lv8解放前, 火晶Lv8解放後, 火晶Lv10解放後]
+  fang:{sel:{},items:[
+    ['ex','火晶を上限まで交換',(o,d)=>[d-S.sv0>=330?49:36,36,49,64][o.lv],{lv:['自動','火晶Lv8解放前（6個×6回）','火晶Lv8解放後（7個×7回）','火晶Lv10解放後（8個×8回）']}]]},
+  canyon:{noAmt:true,sel:{},items:[
+    ['pt','個人戦功報酬',o=>CY_PT[o.al][o.pt],{al:['同盟1位','同盟2位','同盟3位'],pt:['戦功12万以上','戦功9万以上','戦功6万以上','戦功3万以上','戦功5千以上']}]]},
+  reactivate:{sel:{},items:[
+    ['lucky','ラッキー（煤50）',()=>9*FC_BOX],
+    ['good','グッド（煤50）',()=>80+2*FC_BOX],
+    ['rare','レア（煤100）',()=>135+4*FC_BOX],
+    ['epic','エピック（煤200）',()=>260+8*FC_BOX],
+    ['legend','レジェンド（煤500）',()=>650+20*FC_BOX],
+    ['normal','ノーマル（煤4）',o=>4*(o.nm+1),{nm:['1回','2回','3回','4回','5回']}]]},
+};
+const DIFF=['EASY','NORMAL','HARD','NIGHTMARE','HELL'];
+const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
+// 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
+const MAIN=PRESET.filter(p=>p.kind==='main');
+const ROT_DEF={base:'2026-12-28',idx:0};
+const PIE_DAYS=84; // 4週周期と3週周期の公倍数
+// 隣り合う色(灰色を含む)が色覚差でも見分けられる並び。7色目以降は先頭の青と隣り合えないため、最後は必ず灰色にする
+const PIE_COL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#b45309','#a855f7','#6b8e23'],PIE_OTHER='#64748b';
+const PIE_MIN=.045; // これ未満は「その他」にまとめる
+const DOW=['日','月','火','水','木','金','土'];
+const AGNES=[0,2,3,4,6,8]; // スキルLv0〜5の追加件数
+const LAB_STEPS=[[330,7],[220,6],[150,5]]; // [サーバー日数,1日の精製回数]
+const MAX_DAYS=1096;
+
+// ============================================================
+// DATE（ゲーム内の日付 = UTC日付。通し日数で扱う）
+// ============================================================
+const toDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;const t=Date.UTC(+m[1],m[2]-1,+m[3]);return isNaN(t)?null:t/864e5;};
+const toStr=d=>new Date(d*864e5).toISOString().slice(0,10);
+const today=()=>Math.floor(Date.now()/864e5);
+const dowOf=d=>new Date(d*864e5).getUTCDay();
+const monOf=d=>d-(dowOf(d)+6)%7;
+const md=d=>{const x=new Date(d*864e5);return `${x.getUTCMonth()+1}/${x.getUTCDate()}`;};
+const ymd=d=>`${new Date(d*864e5).getUTCFullYear()}/${md(d)}（${DOW[dowOf(d)]}）`;
+
+// ============================================================
+// STATE（gh-pages の beta/ 配下では本番と保存データを分ける）
+// ============================================================
+const IS_BETA=location.pathname.includes('/beta/');
+const LS_KEY=IS_BETA?'beta_fcp1':'fcp1';
+if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
+
+const cp=o=>JSON.parse(JSON.stringify(o));
+const defState=()=>({v:2,start:toStr(today()),end:toStr(today()+83),own:1000,goal:0,tab:'plan',gran:'week',pl:defPlan(),rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
+let S;
+const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function readSrc(p,d){
+  const s={...p,on:!!d.on,amt:num(d.amt)};
+  if(p.n!==undefined) s.n=Math.round(num(d.n,99));
+  if(p.base){s.ag=AGNES.includes(d.ag)?d.ag:p.ag;if(d.ag===undefined)s.amt=p.amt;}
+  if(p.auto!==undefined) s.auto=d.auto===undefined?p.auto:!!d.auto;
+  if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
+  if(OPT[p.id]){
+    const c=OPT[p.id],ls=Object.assign({},c.sel,...c.items.map(x=>x[3]));
+    if(OPT[p.id].noAmt||!d.ck&&p.old===s.amt) s.amt=0; // 以前「参考」に出していた値は新しい初期値に置き換える
+    s.ck=Array.isArray(d.ck)?c.items.map(x=>x[0]).filter(k=>d.ck.includes(k)):s.amt?[]:[...p.ck]; // 個数だけの旧データは「その他」のまま
+    s.o=Object.fromEntries(Object.keys(p.o).map(k=>[k,Math.min(ls[k].length-1,Math.round(num(d.o?.[k]??p.o[k])))]));
+  }
+  if(p.tbl){
+    if(d.tr===undefined){ // 個数だけの旧データは同じ個数の難易度に置き換える
+      s.tr=s.amt?p.tbl.findIndex(x=>x[1].includes(s.amt)):p.tr;
+      s.df=s.amt&&s.tr>=0?p.tbl[s.tr][1].indexOf(s.amt):p.df;
+    }else{
+      s.tr=p.tbl[d.tr]?d.tr:-1;
+      s.df=Math.min(p.tbl[Math.max(0,s.tr)][1].length-1,Math.round(num(d.df)));
+    }
+  }
+  if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
+  if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
+  if(p.parts) s.pv=Object.fromEntries(p.parts.map((x,i)=>{
+    let v=d.pv&&d.pv[x.k]!==undefined?num(d.pv[x.k]):null;
+    if(v===null) v=x.st?(Array.isArray(d.sel)&&d.sel.length?Math.max(...d.sel)+1:p.pv[x.k]):!d.pv&&!i?num(d.amt):p.pv[x.k];
+    return [x.k,x.st?Math.min(x.st.length,Math.round(v)):Math.min(x.max||1e7,v)];
+  }));
+  if(p.kind==='event'&&!p.at&&!p.fixed){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||d.every?d.every:p.every)));}
+  return s;
+}
+function applyLoaded(d){
+  const s=defState();
+  if(toDay(d.start)!==null) s.start=d.start;
+  if(toDay(d.end)!==null) s.end=d.end;
+  if(!d.v&&toDay(s.end)-toDay(s.start)===89) s.end=toStr(toDay(s.start)+83); // 旧初期値の90日
+  s.own=num(d.own);s.goal=num(d.goal);
+  s.tab=['src','sch','pie'].includes(d.tab)?d.tab:'plan';
+  s.pl=readPlan(d.pl);
+  if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
+  if(d.rot&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx};
+  if(Number.isInteger(d.sv0)) s.sv0=d.sv0;
+  if(d.kd!==undefined) s.kd=Math.round(num(d.kd,99999));
+  const src=d.src.filter(x=>x&&typeof x==='object');
+  const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
+  if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
+  const al=src.find(x=>x.id==='alliance');
+  if(al&&num(al.amt)&&!src.some(x=>x.id==='trade')){ // 同盟大作戦に入れていた雪原行商の分を移す
+    src.push({id:'trade',on:al.on,amt:al.amt});al.ck=al.ck||[];al.amt=0;
+  }
+  const lp=(src.find(x=>x.id==='league')||{}).pv;
+  if(lp&&lp.buy===undefined) lp.buy=Math.floor(num(lp.shop)/6); // 個数入力だった旧データ
+  s.src=cp(PRESET).map(p=>{const x=src.find(y=>y.id===p.id);return x?readSrc(p,x):p;});
+  src.filter(x=>x.custom&&KINDS.some(k=>k[0]===x.kind)).forEach((x,i)=>{
+    s.src.push(readSrc({id:'c'+i,custom:true,kind:x.kind,name:String(x.name||'追加分').slice(0,30)},x));
+  });
+  S=s;
+}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(d&&Array.isArray(d.src)){applyLoaded(d);return;}}catch(e){}
+  readSrcTool(true); // 初回だけ取得スケジュールの入手源を引き継ぐ
+}
+
+// ============================================================
+// MUTATORS
+// ============================================================
+const $=id=>document.getElementById(id);
+function onPlan(){
+  S.start=$('p-start').value;S.end=$('p-end').value;
+  S.own=num($('p-own').value);S.goal=num($('p-goal').value);
+  save();renderCalc();
+}
+function setToday(){S.start=toStr(today());$('p-start').value=S.start;save();renderCalc();}
+function setTab(t){S.tab=t;save();render();}
+function setGran(g){S.gran=g;save();renderCalc();}
+const byId=id=>S.src.find(x=>x.id===id);
+function setRot(i){S.rot={base:toStr(monOf(today())),idx:i};save();render();}
+function editSrv(){
+  const k=prompt('王国番号',S.kd||'');if(k===null) return;
+  const n=prompt('今日のサーバー日数',today()-S.sv0);
+  S.kd=Math.round(num(k,99999));
+  if(n!==null&&num(n)>0) S.sv0=today()-Math.round(num(n,9999));
+  save();render();
+}
+function setLab(id,v){const s=byId(id);s.auto=!v;if(v)s.n=v;save();render();}
+function setTrial(id,v){
+  const s=byId(id);
+  if(v<0) s.amt=gain(s);
+  else s.df=Math.min(s.tbl[v][1].length-1,s.df);
+  s.tr=v;save();render();
+}
+function toggleOpt(id,k){const s=byId(id);s.ck=s.ck.includes(k)?s.ck.filter(x=>x!==k):[...s.ck,k];save();render();}
+function setOpt(id,k,v){byId(id).o[k]=v;save();render();}
+const openS=new Set(); // 詳細を開いている入手源（保存しない）
+function toggleOpen(id){openS.has(id)?openS.delete(id):openS.add(id);render();}
+function toggleSrc(id,el){byId(id).on=el.checked;if(el.checked)openS.add(id);save();render();}
+function toggleCh(id,i){const s=byId(id);s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);save();render();}
+function onSrc(id,k,el){byId(id)[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);save();renderCalc();}
+function onPart(id,k,el){
+  const s=byId(id),m=s.parts.find(x=>x.k===k).max;
+  if(m&&num(el.value)>m) el.value=m;
+  s.pv[k]=num(el.value);save();renderCalc();
+}
+function addSrc(kind){
+  const name=(prompt('入手源の名前')||'').trim().slice(0,30);
+  if(!name) return;
+  let i=0;while(S.src.some(s=>s.id==='c'+i)) i++;
+  S.src.push(readSrc({id:'c'+i,custom:true,kind,name},{on:true,amt:0,dow:1,date:'',every:0}));openS.add('c'+i);
+  save();render();
+}
+function delSrc(id){
+  const s=S.src.find(x=>x.id===id);
+  if(!confirm(`「${s.name}」を削除しますか？`)) return;
+  S.src=S.src.filter(x=>x!==s);save();render();
+}
+
+// ============================================================
+// CALC
+// ============================================================
+const labN=d=>(LAB_STEPS.find(x=>d-S.sv0>=x[0])||[0,0])[1];
+const cnt=(s,d)=>s.base?s.base+s.ag:s.n===undefined?1:s.auto?labN(d):s.n;
+const stSum=(p,n)=>p.st.slice(0,n).reduce((a,b)=>a+b,0);
+const partV=(s,p)=>p.st?stSum(p,s.pv[p.k]):s.pv[p.k];
+const optSum=(s,d)=>OPT[s.id].items.reduce((t,x)=>t+(s.ck.includes(x[0])?x[2](s.o,d):0),0);
+const gain=(s,d=today())=>OPT[s.id]?optSum(s,d)+s.amt:s.tbl&&s.tr>=0?s.tbl[s.tr][1][s.df]:s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):s.parts?s.parts.reduce((t,p)=>t+partV(s,p),0):cnt(s,d)*s.amt/(s.per||1);
+const gainOn=(s,d)=>gain(s,d)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
+const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
+function occurs(s,d){
+  if(s.kind==='daily') return true;
+  if(s.kind==='weekly') return dowOf(d)===s.dow;
+  if(s.kind==='main') return dowOf(d)===0&&mainOf(d).id===s.id;
+  if(s.at) return dowOf(d)===s.at.dow&&s.at.w.includes(mainOf(d).id);
+  const b=toDay(s.date);
+  if(b===null||d<b) return false;
+  return s.every>0?(d-b)%(s.every*7)===0:d===b;
+}
+function dayGain(d){
+  const items=[];let sum=0;
+  S.src.forEach(s=>{if(s.on&&occurs(s,d)){const v=gainOn(s,d);if(v>0){items.push({s,v});sum+=v;}}});
+  return {d,items,sum};
+}
+const EPS=1e-6;
+function calc(){
+  const a=toDay(S.start),b=toDay(S.end);
+  if(a===null||b===null) return {err:'開始日と終了日を入力してください'};
+  if(b<a) return {err:'終了日は開始日以降にしてください'};
+  if(b-a+1>MAX_DAYS) return {err:'期間は3年以内にしてください'};
+  const days=[],per={};let total=0,lo=0,hi=0;
+  for(let d=a;d<=b;d++){
+    const g=dayGain(d);days.push(g);total+=g.sum;
+    g.items.forEach(({s,v})=>{
+      per[s.id]=(per[s.id]||0)+v;
+      const rnd=s.lo!==undefined;
+      lo+=rnd?Math.min(v,cnt(s,d)*s.lo):v;hi+=rnd?Math.max(v,cnt(s,d)*s.hi):v;
+    });
+  }
+  let reach=null;
+  if(S.goal>0){
+    let c=S.own;
+    if(c>=S.goal) reach=a-1;
+    else for(let d=a;d<a+MAX_DAYS;d++){c+=dayGain(d).sum;if(c>=S.goal-EPS){reach=d;break;}}
+  }
+  return {a,b,days,per,total,lo,hi,reach};
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const fmtN=v=>Math.round(v).toLocaleString();
+const sel=(v,opts,fn)=>`<select class="inp" onchange="${fn}">${opts.map(o=>`<option value="${o[0]}"${o[0]===v?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+const mdw=d=>`${md(d)}（${DOW[dowOf(d)]}）`;
+function nextText(s){
+  const t=today(),len=s.at?s.at.len:s.len||1;let d=t;
+  if(!s.at&&toDay(s.date)===null) return '';
+  const max=Math.max(t,s.at?t:toDay(s.date))+90;
+  while(d<=max&&!occurs(s,d)) d++;
+  return d>max?'次回なし（受取日が過去）':'次回 '+(len>1?mdw(d-len+1)+'〜':'')+mdw(d);
+}
+const fmt1=v=>(Math.round(v*10)/10).toLocaleString();
+const oneText=s=>s.bonus?`1週 ${fmt1(gain(s)*7+s.bonus)}`:`${s.kind==='daily'?'1日':'1回'} ${fmt1(gain(s))}`;
+function srcCard(s){
+  const inp=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s[k]||''}" placeholder="0" oninput="onSrc('${s.id}','${k}',this)">`;
+  let row='';
+  if(s.kind==='event'&&!s.at&&!s.fixed) row+=`<span>受取日</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
+  if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
+  const pin=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s.pv[k]||''}" placeholder="0" oninput="onPart('${s.id}','${k}',this)">`;
+  if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${p.sl?p.sl[i]:i+1+(p.n||'段階')+'まで'}（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this)`):pin(p.k,1)+'<span>個</span>'}</span>`).join('');
+  else if(s.ch) row+=s.ch.map((v,i)=>`<label class="ck"><input type="checkbox"${s.sel.includes(i)?' checked':''} onchange="toggleCh('${s.id}',${i})">${s.chl[i]} <b>${v}</b>個</label>`).join('');
+  else if(OPT[s.id]){
+    const osel=m=>Object.entries(m||{}).map(([k,v])=>sel(s.o[k],v.map((x,i)=>[i,x]),`setOpt('${s.id}','${k}',+this.value)`)).join('');
+    row+=osel(OPT[s.id].sel)+OPT[s.id].items.map(([k,l,f,m])=>`<span class="pt"><label class="ck"><input type="checkbox"${s.ck.includes(k)?' checked':''} onchange="toggleOpt('${s.id}','${k}')">${l} <b>${fmt1(f(s.o,today()))}</b>個</label>${s.ck.includes(k)?osel(m):''}</span>`).join('')
+      +(OPT[s.id].noAmt?'':`<span class="pt"><span>その他</span>${inp('amt',1)}<span>個</span></span>`);
+  }
+  else if(s.tbl) row+=sel(s.tr,[...s.tbl.map((x,i)=>[i,x[0]]),[-1,'手入力']],`setTrial('${s.id}',+this.value)`)
+    +(s.tr<0?inp('amt',1)+'<span>個</span>':sel(s.df,s.tbl[s.tr][1].map((v,i)=>[i,`${DIFF[i]}（${v}個）`]),`onSrc('${s.id}','df',this)`));
+  else if(s.base) row+=`<span>1日${s.base}件 ＋ アグネス</span>${sel(s.ag,AGNES.map((v,i)=>[v,i?`Lv${i} +${v}件`:'なし']),`onSrc('${s.id}','ag',this)`)}<span>${s.per}件で平均</span>${inp('amt',0.1)}<span>個</span>`;
+  else if(s.auto!==undefined){
+    const next=[...LAB_STEPS].reverse().find(x=>S.sv0+x[0]>today());
+    row=`<span>1日</span>`
+      +sel(s.auto?0:s.n,[[0,`自動（${labN(today())}回）`],...[5,6,7,8].map(n=>[n,n+'回'])],`setLab('${s.id}',+this.value)`)+`<span>× 平均</span>${inp('amt',0.01)}<span>個</span>`
+      +(s.auto&&next?`<span style="width:100%;color:#60a5fa;">${ymd(S.sv0+next[0])}から${next[1]}回</span>`:'');
+  }
+  else row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
+  if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
+  return `<div class="r-card${s.on?'':' off'}${openS.has(s.id)?' open':''}">
+    <div class="r-hdr"><label class="s-chk"><input type="checkbox" aria-label="${esc(s.name)}を計算に入れる"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"></label><button class="s-tap" aria-expanded="${openS.has(s.id)}" onclick="toggleOpen('${s.id}')"><span class="s-name">${esc(s.name)}</span><span class="s-sum" id="sum-${s.id}"></span><span class="s-arw">${openS.has(s.id)?'▲':'▼'}</span></button></div>
+    ${openS.has(s.id)?`<div class="s-body"><div class="s-row">${row}${s.kind==='event'?`<span class="nx" id="next-${s.id}"></span>`:''}${s.custom?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
+  </div>`;
+}
+function rotSel(){
+  const m=monOf(today()),cur=mainOf(m).id;
+  return `<div class="rot"><div class="s-row"><span>今週（${md(m)}〜${md(m+6)}）の主要イベント</span>${sel(MAIN.findIndex(x=>x.id===cur),MAIN.map((x,i)=>[i,x.name]),`setRot(+this.value)`)}</div><div class="s-ref">イベントの日程はこの選択から自動で決まります（傭兵の名誉は3週ごとの固定日程）</div></div>`;
+}
+function render(){
+  $('groups').innerHTML=rotSel()+KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${S.src.filter(s=>s.kind===k).map(srcCard).join('')}</div>`).join('');
+  ['plan','src','sch','pie'].forEach(t=>{$('tab-'+t).style.display=S.tab===t?'':'none';$('m-'+t).className='mode-btn'+(S.tab===t?' on':'');});
+  renderCalc();
+}
+function pieData(){
+  const a=toDay(S.start);if(a===null) return null;
+  const per={};
+  for(let d=a;d<a+PIE_DAYS;d++) dayGain(d).items.forEach(({s,v})=>{per[s.id]=(per[s.id]||0)+v;});
+  const rows=S.src.filter(s=>per[s.id]).map(s=>({id:s.id,name:s.name,v:per[s.id]})).sort((x,y)=>y.v-x.v);
+  const total=rows.reduce((t,x)=>t+x.v,0);
+  let n=Math.min(PIE_COL.length,rows.filter(x=>x.v/total>=PIE_MIN).length);
+  if(rows.length-n===1) n++;
+  const parts=rows.slice(0,n).map((x,i)=>({...x,c:n===rows.length&&i===n-1&&n>6||i>=PIE_COL.length?PIE_OTHER:PIE_COL[i],sub:[]}));
+  if(rows.length>n) parts.push({id:'_other',name:'その他',v:rows.slice(n).reduce((t,x)=>t+x.v,0),c:PIE_OTHER,sub:rows.slice(n)});
+  return {a,total,parts};
+}
+let pieSel=null;
+function selPie(id){pieSel=pieSel===id?null:id;renderPie();}
+function renderPie(){
+  const P=pieData();
+  if(!P||P.total<=0){$('pie').innerHTML=`<div class="empty">${P?'計上できる入手源がありません。「入手源」タブで個数を設定してください。':'開始日を入力してください'}</div>`;return;}
+  if(!P.parts.some(x=>x.id===pieSel)) pieSel=null;
+  const pct=v=>(v/P.total*100).toFixed(1)+'%',pt=(t,r)=>`${(r*Math.sin(t*2*Math.PI)).toFixed(3)} ${(-r*Math.cos(t*2*Math.PI)).toFixed(3)}`;
+  const dim=x=>pieSel&&pieSel!==x.id?' class="dim"':'';
+  let t=0,marks='',labels='';
+  P.parts.forEach(x=>{
+    const f=x.v/P.total,tip=`<title>${esc(x.name)} ${fmtN(x.v)}個（${pct(x.v)}）</title>`,at=`fill="${x.c}" stroke="#0d1b2a" stroke-width="2" onclick="selPie('${x.id}')"${dim(x)}`;
+    marks+=P.parts.length===1?`<circle r="110" ${at}>${tip}</circle>`:`<path d="M0 0L${pt(t,110)}A110 110 0 ${f>.5?1:0} 1 ${pt(t+f,110)}Z" ${at}>${tip}</path>`;
+    if(f>=PIE_MIN){const [lx,ly]=pt(t+f/2,P.parts.length===1?0:f<.08?90:76).split(' ');labels+=`<text${x.c==='#b45309'?' style="fill:#fff"':''} x="${lx}" y="${ly}"${dim(x)}>${pct(x.v)}</text>`;}
+    t+=f;
+  });
+  $('pie').innerHTML=`<div class="pie-hd">入手源ごとの獲得比率<span>${ymd(P.a)}から${PIE_DAYS}日間・合計 ${fmtN(P.total)}個（終了日の設定に関係なく${PIE_DAYS}日で集計）</span></div>
+    <svg class="pie-svg" viewBox="-120 -120 240 240" role="img" aria-label="入手源ごとの獲得比率">${marks}${labels}</svg>
+    <div class="pie-l">${P.parts.map(x=>`<button class="pie-r${pieSel===x.id?' on':''}" onclick="selPie('${x.id}')"><i style="background:${x.c}"></i><span>${esc(x.name)}</span><b>${fmtN(x.v)}個</b><em>${pct(x.v)}</em></button>`+x.sub.map(y=>`<div class="pie-r sub"><i></i><span>${esc(y.name)}</span><b>${fmtN(y.v)}個</b><em>${pct(y.v)}</em></div>`).join('')).join('')}</div>
+    <div class="foot">円グラフや一覧をタップすると、その入手源を強調します。</div>`;
+}
+function renderCalc(){
+  if(S.tab==='plan') renderPlan();
+  if(S.tab==='pie') renderPie();
+  const R=calc();
+  $('srv').innerHTML=`${S.kd?`🏰 <b>${S.kd}</b> 王国　`:''}サーバー <b>${today()-S.sv0}</b> 日目`;
+  ['day','week','month'].forEach(g=>{$('g-'+g).className=S.gran===g?'on':'';});
+  S.src.forEach(s=>{
+    const el=$('sum-'+s.id);
+    if(!s.on){el.textContent='';return;}
+    if(s.kind==='event'&&$('next-'+s.id)) $('next-'+s.id).textContent=nextText(s);
+    if(s.kind==='event'&&!s.at&&toDay(s.date)===null) el.innerHTML='<span class="ng">日付未設定</span>';
+    else if(gain(s)+(s.bonus||0)<=0) el.innerHTML='<span class="ng">個数未設定</span>';
+    else if(R.err) el.textContent='';
+    else el.innerHTML=`<span class="s-one">${oneText(s)}</span>${R.per[s.id]?`期間計 ${fmtN(R.per[s.id])}`:'期間内なし'}`;
+  });
+  KINDS.forEach(([k])=>{$('gsum-'+k).textContent=R.err?'':`期間計 ${fmtN(S.src.filter(s=>s.kind===k).reduce((t,s)=>t+(R.per[s.id]||0),0))}`;});
+  if(R.err){
+    $('result').innerHTML=`<div class="ng" style="grid-column:1/-1;font-size:12px;">${R.err}</div>`;
+    $('sched').innerHTML='';return;
+  }
+  const n=R.days.length,end=S.own+R.total;
+  let html=`<div><div class="rs-l">期間中の取得数（${n}日）</div><div class="rs-v">🔥 ${fmtN(R.total)}</div><div class="rs-s">${R.hi>R.lo?`幅 ${fmtN(R.lo)}〜${fmtN(R.hi)}`:''}</div></div>
+    <div><div class="rs-l">終了日の所持数（消費前）</div><div class="rs-v" style="color:#e2e8f0;">${fmtN(end)}</div><div class="rs-s">所持 ${fmtN(S.own)} ＋ 取得 ${fmtN(R.total)}</div></div>
+    <div class="avg">${[['日平均',1],['週平均',7],['月平均（30日）',30]].map(([l,k])=>`<div><div class="rs-l">${l}</div><b>${k===1?(R.total/n).toFixed(1):fmtN(R.total/n*k)}</b> 個</div>`).join('')}</div>`;
+  if(S.goal>0){
+    const diff=end-S.goal,lack=diff<-EPS;
+    const when=R.reach===null?'<span class="ng">3年以内に届きません</span>':R.reach<R.a?'<span class="ok">達成済み</span>':`<span class="${R.reach<=R.b?'ok':'ng'}">${ymd(R.reach)}</span>`;
+    html+=`<div style="grid-column:1/-1;border-top:1px solid #1e3a5c;padding-top:6px;"><div class="rs-l">目標 ${fmtN(S.goal)} の到達日</div><div class="rs-v" style="font-size:16px;">${when}</div><div class="rs-s">${R.reach!==null&&R.reach>=R.a?`開始日から${R.reach-R.a+1}日目・`:''}終了日時点で ${lack?`<span class="ng">${Math.ceil(-diff-EPS).toLocaleString()}個不足</span>（1日あと ${(Math.ceil(-diff/n*10-EPS)/10).toFixed(1)}個必要）`:`<span class="ok">${Math.floor(diff+EPS).toLocaleString()}個余り</span>`}</div></div>`;
+  }
+  $('result').innerHTML=html;
+  if(S.tab==='sch') renderSched(R);
+}
+function renderSched(R){
+  if(R.total<=0){$('sched').innerHTML='<div class="empty">計上できる入手源がありません。「入手源」タブで個数と日付を設定してください。</div>';return;}
+  const rows=[];let cur=null,key=null;
+  R.days.forEach(g=>{
+    const k=S.gran==='day'?g.d:S.gran==='week'?monOf(g.d):toStr(g.d).slice(0,7);
+    if(k!==key){key=k;cur={from:g.d,to:g.d,sum:0,daily:0,ev:[]};rows.push(cur);}
+    cur.to=g.d;cur.sum+=g.sum;
+    g.items.forEach(({s,v})=>{if(s.kind==='daily')cur.daily+=v;else cur.ev.push({d:g.d,s,v});});
+  });
+  let c=S.own,wk=null;
+  const wkLab=m=>`${md(m)}〜${md(m+6)}`;
+  $('sched').innerHTML=`<div class="sc"><div class="sc-row"><span>${{day:'日付',week:'週',month:'月'}[S.gran]}</span><span>内訳</span><span style="text-align:right;">取得</span><span style="text-align:right;">累計</span></div>`+rows.map(r=>{
+    c+=r.sum;
+    const goal=R.reach!==null&&R.reach>=r.from&&R.reach<=r.to;
+    const lab=S.gran==='day'?`${md(r.from)}（${DOW[dowOf(r.from)]}）`:S.gran==='month'?toStr(r.from).slice(0,7).replace('-','/'):wkLab(monOf(r.from))+(r.to-r.from<6?`<div class="sc-p">${r.from===r.to?md(r.from):`${md(r.from)}〜${md(r.to)}`}分のみ計上</div>`:'');
+    const m=monOf(r.from);let sep='';
+    if(S.gran==='day'&&m!==wk){wk=m;sep=`<div class="sc-w"><span>${wkLab(m)}</span><span>${mainOf(m).name}</span></div>`;}
+    const ev=r.ev.map(e=>`<b>${S.gran==='day'?'':md(e.d)+' '}${esc(e.s.name)} ${fmtN(e.v)}</b>${e.s.parts&&e.s.parts.length>1?`<br>${e.s.parts.filter(p=>partV(e.s,p)>0).map(p=>`${p.l} ${fmtN(partV(e.s,p))}`).join('・')}`:''}`);
+    if(r.daily>0) ev.unshift(`毎日分 ${fmtN(r.daily)}`);
+    if(S.gran==='week') ev.unshift(`<span class="sc-m">${mainOf(m).name}</span>`);
+    if(goal) ev.push(`<span class="ok">🎯 ${md(R.reach)} 目標到達</span>`);
+    return sep+`<div class="sc-row${goal?' goal':''}"><span class="sc-d">${lab}</span><span class="sc-e">${ev.join('<br>')}</span><span class="sc-n">+${fmtN(r.sum)}</span><span class="sc-t">${fmtN(c)}</span></div>`;
+  }).join('')+'</div>';
+}
+
+// ============================================================
+// PLAN（精錬火晶のスーパー精製と FC6〜8 の建築）
+// ============================================================
+// 定数の出典は2025年10月の個人記事。画面の「定数」から変更できる（S.pl.k に保存）
+const TIERS=[ // 週の累計20回ごと。cost=1回の火晶、p={精錬火晶の個数:確率}
+  {cost:20,p:{1:.65,2:.25,3:.10}},
+  {cost:50,p:{2:.85,3:.15}},
+  {cost:100,p:{3:.85,4:.125,5:.02,6:.005}},
+  {cost:130,p:{3:.75,4:.15,5:.05,6:.03,7:.01,8:.005,9:.005}},
+  {cost:160,p:{3:.70,4:.12,5:.09,6:.04,7:.015,8:.01,9:.01,10:.005,11:.005,12:.005}}];
+// need=[火晶, 精錬火晶] を FC6, FC7, FC8 の順
+const BLD=[
+  {id:'furnace',name:'大溶鉱炉',need:[[900,60],[1080,90],[1080,120]]},
+  {id:'infantry',name:'歩兵の陣（盾）',need:[[405,25],[486,37],[486,54]]},
+  {id:'lancer',name:'騎兵の陣（槍）',need:[[405,25],[486,37],[486,54]]},
+  {id:'marksman',name:'射手の陣（弓）',need:[[405,25],[486,37],[486,54]]},
+  {id:'embassy',name:'大使館',need:[[225,13],[270,19],[270,30]]},
+  {id:'command',name:'司令部',need:[[180,13],[216,19],[216,24]]},
+  {id:'infirmary',name:'軍医所',need:[[180,13],[216,19],[216,24]],off:true},
+  {id:'academy',name:'戦争学園',need:[[405,25],[486,37],[486,54]],off:true}];
+// 前提条件（fc-calculator.html の prereq と同じ）。大溶鉱炉FCn に必要な1つ下のFCの建築
+const PRE={6:['embassy','infantry'],7:['embassy','marksman'],8:['embassy','lancer']};
+const CAP=100,MAX_WEEKS=200;
+const defPlan=()=>({ref:0,used:0,auto:true,n:11,flat:false,inc:300,dust:0,ov:{},byFc:true,k:null,b:BLD.map(x=>({id:x.id,on:!x.off,cur:5,tgt:8}))});
+const bld=id=>BLD.find(x=>x.id===id);
+const needOf=id=>S.pl.k&&S.pl.k.need[id]||bld(id).need;
+const tiers=()=>S.pl.k?S.pl.k.tiers:TIERS;
+const tier=k=>tiers()[Math.min(4,Math.floor((k-1)/20))];
+const goodP=p=>p&&typeof p==='object'&&Object.keys(p).length>0&&Object.entries(p).every(([a,v])=>+a>=1&&+a<=99&&Number.isInteger(+a)&&v>0)&&Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-1)<1e-6;
+function readPlan(d){
+  const p=defPlan();if(!d||typeof d!=='object') return p;
+  p.ref=num(d.ref);p.used=Math.round(num(d.used,CAP));p.auto=d.auto!==false;p.n=Math.max(1,Math.round(num(d.n??p.n,CAP)));
+  p.flat=!!d.flat;p.inc=num(d.inc??p.inc);p.dust=num(d.dust);p.byFc=d.byFc!==false;
+  Object.entries(d.ov||{}).forEach(([k,v])=>{if(toDay(k)!==null) p.ov[k]=num(v);});
+  if(Array.isArray(d.b)){
+    const fc=(v,x)=>[5,6,7,8].includes(v)?v:x,seen=d.b.filter((x,i)=>x&&bld(x.id)&&d.b.findIndex(y=>y&&y.id===x.id)===i);
+    p.b=[...seen.map(x=>({id:x.id,on:!!x.on,cur:fc(x.cur,5),tgt:Math.max(fc(x.cur,5),fc(x.tgt,8))})),...p.b.filter(x=>!seen.some(y=>y.id===x.id))];
+  }
+  if(d.k&&Array.isArray(d.k.tiers)&&d.k.tiers.length===5&&d.k.tiers.every(t=>t&&t.cost>0&&goodP(t.p))){
+    p.k={tiers:d.k.tiers.map(t=>({cost:num(t.cost),p:{...t.p}})),need:Object.fromEntries(BLD.map(x=>[x.id,x.need.map((v,i)=>v.map((y,j)=>num(d.k.need?.[x.id]?.[i]?.[j]??y)))]))};
+  }
+  return p;
+}
+// 週n回(0-100)の火晶。1日1回の半額を使い切る回し方（週21回以上は初日にn-6回、残り6日は1回ずつ）
+// days=その週の残り日数、used=その週に精製済みの回数（週の途中から始めるとき）
+function weekCost(n,days=7,used=0){let s=0;for(let k=1;k<=n;k++){
+  const half=n<=days||k===1||k>n-(days-1);s+=tier(k+used).cost*(half?.5:1);}return s;}
+// 週n回の精錬火晶の期待値
+function weekEV(n,used=0){let s=0;for(let k=1;k<=n;k++)
+  for(const [a,p] of Object.entries(tier(k+used).p)) s+=a*p;return s;}
+// 週ごとの回数 ns で精錬火晶が target 個以上になる確率（target 以上はまとめて数える）
+function probOf(ns,target,used=0){
+  const T=Math.ceil(target-1e-9);if(T<=0) return 1;
+  let d=new Float64Array(T+1);d[0]=1;
+  ns.forEach((n,i)=>{for(let k=1;k<=n;k++){
+    const o=new Float64Array(T+1),e=Object.entries(tier(k+(i?0:used)).p).map(([a,p])=>[+a,p]);
+    for(let a=0;a<T;a++) if(d[a]) for(const [b,p] of e) o[Math.min(T,a+b)]+=d[a]*p;
+    o[T]+=d[T];d=o;}});
+  return d[T];
+}
+const probReach=(n,w,target)=>probOf(Array(w).fill(n),target);
+const memo=f=>{const c=[];return n=>c[n]??(c[n]=f(n));};
+// queue:[{name,fc,crystal,refined}] 建築順 / income(w):w週目の獲得火晶(1始まり) / days・used は1週目だけに効く
+function costTables(days=7,used=0){return {c:memo(n=>weekCost(n)),e:memo(n=>weekEV(n)),c1:memo(n=>weekCost(n,days,used)),e1:memo(n=>weekEV(n,used))};}
+function simulate({stock,refined=0,income,n,queue,maxWeeks=MAX_WEEKS,days=7,used=0,tb=costTables(days,used)}){
+  const q=[...queue],log=[];let c=stock,r=refined,w=0;
+  while(q.length&&w<maxWeeks){
+    w++;const start=c,inc=income(w);c+=inc;
+    const C=w===1?tb.c1:tb.c,E=w===1?tb.e1:tb.e,cap=w===1?Math.max(0,n-used):n;
+    const need=q.reduce((s,b)=>s+b.refined,0);let m=0;
+    // 必要分に届いたら精製を止める。火晶が足りない週は回数を減らす
+    while(m<cap&&r+E(m)<need-1e-9&&C(m+1)<=c) m++;
+    const lim=m<cap&&r+E(m)<need-1e-9,spent=C(m);
+    c-=spent;r+=E(m);const built=[];
+    while(q.length&&c>=q[0].crystal&&r+1e-9>=q[0].refined){
+      const b=q.shift();c-=b.crystal;r-=b.refined;built.push(b);}
+    log.push({week:w,inc,pulls:m,cap,spent,lim,start,crystal:c,refined:+r.toFixed(2),built});
+  }
+  return {done:!q.length,weeks:w,crystal:c,refined:r,log};
+}
+// 完了が最も早い回数。同じ週数なら残り火晶が多いほう
+function bestPlan(o){
+  const tb=costTables(o.days,o.used);let best=null;
+  for(let n=1;n<=CAP;n++){const s=simulate({...o,n,tb,maxWeeks:best?best.weeks:MAX_WEEKS});
+    if(s.done&&(!best||s.weeks<best.weeks||(s.weeks===best.weeks&&s.crystal>best.crystal))) best={n,...s};}
+  return best;
+}
+function planQueue(){
+  const L=S.pl.b.filter(x=>x.on),mk=(x,f)=>({id:x.id,name:bld(x.id).name,fc:f,crystal:needOf(x.id)[f-6][0],refined:needOf(x.id)[f-6][1]});
+  const F=[6,7,8],has=(x,f)=>f>x.cur&&f<=x.tgt;
+  return S.pl.byFc?F.flatMap(f=>L.filter(x=>has(x,f)).map(x=>mk(x,f))):L.flatMap(x=>F.filter(f=>has(x,f)).map(f=>mk(x,f)));
+}
+// 建築順が前提条件に合わないところ
+function preWarn(q){
+  const lv=Object.fromEntries(S.pl.b.map(x=>[x.id,x.cur])),out=[];
+  q.forEach(b=>{
+    if(b.id==='furnace') PRE[b.fc].forEach(k=>{if(lv[k]<b.fc-1) out.push(`大溶鉱炉FC${b.fc}の前に${bld(k).name}FC${b.fc-1}`);});
+    else if(['infantry','lancer','marksman'].includes(b.id)&&lv.furnace<b.fc) out.push(`${b.name}FC${b.fc}の前に大溶鉱炉FC${b.fc}`);
+    lv[b.id]=b.fc;
+  });
+  return out;
+}
+function planInput(){
+  const a=toDay(S.start),w0=monOf(a),mon=w=>w0+(w-1)*7;
+  const auto=memo(w=>{if(S.pl.flat) return S.pl.inc;let t=0;for(let d=Math.max(a,mon(w));d<mon(w)+7;d++) t+=dayGain(d).sum;return t;});
+  const raw=w=>S.pl.ov[toStr(mon(w))]??auto(w);
+  return {a,mon,auto,days:7-(a-w0),income:memo(w=>Math.max(0,raw(w)-S.pl.dust))};
+}
+// 週21回以上の週の初日に使う火晶
+function firstDay(n,days,used){const f=n+used>20?n-(days-1):0;let s=0;for(let k=1;k<=f;k++) s+=tier(k+used).cost*(k===1?.5:1);return s;}
+function howTo(n){return n<=7?`1日1回を${n===7?'毎日':`${n}日`}（すべて半額）`:n<=20?`毎日1回＋残り${n-7}回は好きな日`:`月曜に${n-6}回、火〜日は1日1回ずつ`;}
+
+function setPl(k,v){S.pl[k]=v;save();renderPlan();}
+function setPlNum(k,el,max,min=0){setPl(k,Math.max(min,k==='n'||k==='used'?Math.round(num(el.value,max)):num(el.value,max)));}
+function setOv(k,el){if(el.value==='') delete S.pl.ov[k];else S.pl.ov[k]=num(el.value);save();renderPlan();}
+function clearOv(){S.pl.ov={};save();renderPlan();}
+function setB(i,k,v){
+  const x=S.pl.b[i];x[k]=v;
+  if(x.tgt<x.cur) x[k==='cur'?'tgt':'cur']=v;
+  save();renderPlan();
+}
+function mvB(i,d){const b=S.pl.b,j=i+d;if(j<0||j>=b.length) return;[b[i],b[j]]=[b[j],b[i]];save();renderPlan();}
+function allTgt(f){S.pl.b.forEach(x=>{if(x.on) x.tgt=Math.max(x.cur,f);});save();renderPlan();}
+function editK(){if(!S.pl.k) S.pl.k={tiers:cp(TIERS),need:Object.fromEntries(BLD.map(x=>[x.id,cp(x.need)]))};return S.pl.k;}
+function setNeed(id,i,j,el){editK().need[id][i][j]=num(el.value);save();renderPlan();}
+function setCost(i,el){const v=num(el.value);if(v<=0) alert('1以上の数を入力してください');else editK().tiers[i].cost=v;save();renderPlan();}
+const pTxt=p=>Object.entries(p).map(([a,v])=>`${a}:${+(v*100).toFixed(4)}`).join(' ');
+function setP(i,el){
+  const p={};let ok=true;
+  el.value.trim().split(/[\s,、]+/).forEach(t=>{const m=/^(\d+)[:：](\d*\.?\d+)$/.exec(t);if(m&&!p[m[1]]) p[m[1]]=m[2]/100;else ok=false;});
+  if(ok&&goodP(p)) editK().tiers[i].p=p;else alert('「個数:確率%」を空白で区切り、確率の合計を100にしてください');
+  save();renderPlan();
+}
+function resetK(){if(confirm('定数を初期値に戻しますか？')){S.pl.k=null;save();renderPlan();}}
+
+let kOpen=false;
+function planForm(){
+  const P=S.pl,ni=(k,v,fn,ph='0')=>`<input class="inp" id="pl-${k}" type="number" min="0" inputmode="decimal" value="${v||''}" placeholder="${ph}" onchange="${fn}">`;
+  const fcs=(v,i,k)=>sel(v,[5,6,7,8].map(f=>[f,'FC'+f]),`setB(${i},'${k}',+this.value)`);
+  const T=tiers();
+  return `<div class="grp"><div class="grp-ttl">手持ちと獲得</div><div class="r-card pl-c">
+    <div class="s-row"><span>手持ちの火晶 <b class="pl-w">${fmtN(S.own)}</b>（上の「現在の所持火晶」）</span></div>
+    <div class="s-row"><span>手持ちの精錬火晶</span>${ni('ref',P.ref,`setPlNum('ref',this)`)}<span>個</span></div>
+    <div class="s-row"><span>週の獲得火晶</span>${sel(P.flat?1:0,[[0,'入手源から自動'],[1,'毎週同じ数']],`setPl('flat',this.value==='1')`)}${P.flat?ni('inc',P.inc,`setPlNum('inc',this)`)+'<span>個</span>':''}</div>
+    <div class="s-row"><span>微粒子などに回す分</span>${ni('dust',P.dust,`setPlNum('dust',this)`)}<span>個/週（獲得から引く）</span></div>
+    <div class="s-row"><span>今週すでに精製した回数</span>${ni('used',P.used,`setPlNum('used',this,CAP)`)}<span>回</span></div>
+    <div class="s-row"><span>週の精製回数</span>${sel(P.auto?1:0,[[1,'自動（最短）'],[0,'手動']],`setPl('auto',this.value==='1')`)}${P.auto?'':ni('n',P.n,`setPlNum('n',this,CAP,1)`)+'<span>回</span>'}</div>
+    <div class="s-row"><button class="pl-btn" onclick="importSrc()">取得スケジュールから入手源を取り込む</button></div>
+  </div></div>
+  <div class="grp"><div class="grp-ttl">対象の建築と順番</div><div class="r-card pl-c">
+    <div class="s-row"><span>進め方</span>${sel(P.byFc?1:0,[[1,'FCごと（全建築FC6→FC7→FC8）'],[0,'建築ごと（上から順に目標まで）']],`setPl('byFc',this.value==='1')`)}</div>
+    <div class="s-row"><span>目標を一括</span>${[6,7,8].map(f=>`<button class="pl-btn" onclick="allTgt(${f})">FC${f}</button>`).join('')}</div>
+    ${P.b.map((x,i)=>`<div class="pl-b${x.on?'':' off'}"><label class="s-chk"><input type="checkbox" aria-label="${bld(x.id).name}を対象にする"${x.on?' checked':''} onchange="setB(${i},'on',this.checked)"></label><span class="s-name">${bld(x.id).name}</span>${fcs(x.cur,i,'cur')}<span>→</span>${fcs(x.tgt,i,'tgt')}<button aria-label="上へ" onclick="mvB(${i},-1)"${i?'':' disabled'}>▲</button><button aria-label="下へ" onclick="mvB(${i},1)"${i<P.b.length-1?'':' disabled'}>▼</button></div>`).join('')}
+  </div></div>
+  <div id="pl-out"></div>
+  <div class="grp"><button class="grp-ttl pl-k" aria-expanded="${kOpen}" onclick="kOpen=!kOpen;renderPlan()">定数（ゲーム内の表示と違うときに変更）${P.k?'　変更あり':''}<span>${kOpen?'▲':'▼'}</span></button>${kOpen?`<div class="r-card pl-c">
+    <div class="s-ref">スーパー精製：週の累計回数ごとの火晶と、精錬火晶の「個数:確率%」</div>
+    ${T.map((t,i)=>`<div class="s-row"><span class="pl-t">${i*20+1}〜${i*20+20}回</span><input class="inp" type="number" min="1" value="${t.cost}" aria-label="${i*20+1}回目からの火晶" onchange="setCost(${i},this)"><input class="inp pl-p" type="text" value="${pTxt(t.p)}" aria-label="${i*20+1}回目からの確率" onchange="setP(${i},this)"></div>`).join('')}
+    <div class="s-ref">建築：FC6・FC7・FC8に必要な火晶／精錬火晶（全段階の合計）</div>
+    ${BLD.map(x=>`<div class="pl-n"><span>${x.name}</span>${needOf(x.id).map((v,i)=>`<div>${v.map((y,j)=>`<input class="inp" type="number" min="0" value="${y}" aria-label="${x.name}FC${i+6}の${j?'精錬火晶':'火晶'}" onchange="setNeed('${x.id}',${i},${j},this)">`).join('')}</div>`).join('')}</div>`).join('')}
+    ${P.k?'<div class="s-row"><button class="pl-btn" onclick="resetK()">初期値に戻す</button></div>':''}
+    <div class="s-ref">初期値は2025年10月の個人記事の値で、公式の値ではありません。</div></div>`:''}</div>`;
+}
+function renderPlan(){
+  $('plan').innerHTML=planForm();
+  const out=h=>{$('pl-out').innerHTML=h;},err=m=>out(`<div class="empty">${m}</div>`);
+  if(toDay(S.start)===null) return err('開始日を入力してください');
+  const q=planQueue();
+  if(!q.length) return err('上げる建築がありません。対象と目標FCを選んでください');
+  const I=planInput(),o={stock:S.own,refined:S.pl.ref,income:I.income,queue:q,days:I.days,used:S.pl.used};
+  const best=bestPlan(o),R=S.pl.auto?best:{n:S.pl.n,...simulate({...o,n:S.pl.n})};
+  const tc=q.reduce((s,b)=>s+b.crystal,0),tr=q.reduce((s,b)=>s+b.refined,0);
+  if(!R) return err(`${MAX_WEEKS}週以内に完了しません。獲得火晶か目標を見直してください`);
+  const sun=w=>I.mon(w)+6,pre=preWarn(q);
+  let h=`<div class="grp"><div class="grp-ttl">計画の結果</div><div class="result pl-r">
+    <div><div class="rs-l">${S.pl.auto?'推奨の':''}週の精製回数</div><div class="rs-v" id="pl-n-out">週${R.n}回</div><div class="rs-s">${howTo(R.n)}<br>フルに回す週は火晶${fmtN(weekCost(R.n))}個 → 精錬${fmt1(weekEV(R.n))}個</div></div>
+    <div><div class="rs-l">完了</div><div class="rs-v" id="pl-done" style="color:#e2e8f0;">${R.done?`${R.weeks}週目`:'未完了'}</div><div class="rs-s">${R.done?`${ymd(sun(R.weeks))}まで<br>残り火晶 ${fmtN(R.crystal)}個`:`${MAX_WEEKS}週以内に完了しません`}${!S.pl.auto&&best&&(best.weeks<R.weeks||!R.done)?`<br>最短は週${best.n}回で${best.weeks}週`:''}</div></div>`;
+  if(R.done){
+    const ns=R.log.map((l,i)=>l.lim?l.pulls:l.cap),t=tr-S.pl.ref,p=probOf(ns,t,S.pl.used),low=p<.9;
+    h+=`<div class="pl-pr"><div class="rs-l">目標の精錬火晶に届く確率（この回数を${R.weeks}週続けた場合）</div><div class="rs-v ${low?'ng':'ok'}" id="pl-prob">${(p*100).toFixed(1)}%</div>${low?`<div class="rs-s"><b class="ng">1週ずれる可能性あり</b>（もう1週続けると${(probOf([...ns,R.n],t,S.pl.used)*100).toFixed(1)}%）</div>`:''}</div>`;
+  }
+  h+=`<div class="pl-pr rs-s">建築の必要数：火晶 ${fmtN(tc)}個・精錬火晶 ${fmtN(tr)}個／精製に使う火晶：${fmtN(R.log.reduce((s,l)=>s+l.spent,0))}個</div></div>`;
+  const rows=R.log.map(l=>{
+    const w1=l.week===1,fd=firstDay(l.pulls,w1?I.days:7,w1?S.pl.used:0);return {...l,tight:fd>l.start+1e-9?fd:0};});
+  if(pre.length) h+=`<div class="pl-warn">順番が建築の前提条件に合いません：${pre.slice(0,4).join('、')}${pre.length>4?` ほか${pre.length-4}件`:''}を上げる必要があります</div>`;
+  if(rows.some(l=>l.tight)) h+='<div class="pl-warn">⚠ の週は、週の初めの残り火晶だけでは初日の精製分が足りません。その日の獲得分で足りるか確認してください</div>';
+  if(rows.some(l=>l.lim)) h+='<div class="pl-warn">※ の週は、火晶が足りないため精製回数を減らしています</div>';
+  h+=`</div><div class="grp"><div class="grp-ttl">週別の計画${Object.keys(S.pl.ov).length?'<button class="pl-btn" onclick="clearOv()">獲得の上書きを消す</button>':''}</div>
+    <div class="pt-h pt-r"><span>週</span><span>獲得火晶</span><span>精製</span><span>残り</span></div>${rows.map(l=>{
+      const k=toStr(I.mon(l.week)),ov=S.pl.ov[k];
+      return `<div class="pt-r${l.built.length?' hit':''}"><span><b>${l.week}週目</b><br>${md(l.week===1?I.a:I.mon(l.week))}〜${md(sun(l.week))}</span>
+        <span><input class="inp${ov!==undefined?' pl-ov':''}" type="number" min="0" inputmode="numeric" aria-label="${l.week}週目の獲得火晶" value="${ov!==undefined?ov:''}" placeholder="${Math.round(I.auto(l.week))}" onchange="setOv('${k}',this)">${S.pl.dust?`<small>計画 ${fmtN(l.inc)}</small>`:''}</span>
+        <span><b>${l.pulls}回</b>${l.tight?' ⚠':''}${l.lim?' ※':''}<br>火晶 ${fmtN(l.spent)}${l.tight?`<small>初日 ${fmtN(l.tight)}</small>`:''}</span>
+        <span>火晶 <b>${fmtN(l.crystal)}</b><br>精錬 <b>${fmt1(l.refined)}</b></span>${l.built.length?`<div class="pt-b">🔨 ${l.built.map(b=>`${b.name} FC${b.fc}`).join('・')}</div>`:''}</div>`;}).join('')}</div>
+    <div class="foot">精錬火晶は期待値で計算しています。その週の獲得火晶は、同じ週の精製と建築に使える扱いです。建築時間と資材は含みません。獲得火晶の欄に数を入れると、その週だけ上書きできます（空にすると自動に戻ります）。</div>`;
+  out(h);
+}
+// 取得スケジュール（fc-schedule.html）の保存データから入手源・日程・サーバー情報だけを写す。元のデータは変更しない
+const SRC_KEY=IS_BETA?'beta_fcs1':'fcs1';
+function readSrcTool(first){
+  try{
+    const d=JSON.parse(localStorage.getItem(SRC_KEY)||'null');if(!d||!Array.isArray(d.src)) return false;
+    const keep=S;applyLoaded(d);
+    S={...keep,src:S.src,rot:S.rot,sv0:S.sv0,kd:S.kd,own:first&&S.own||keep.own};return true;
+  }catch(e){return false;}
+}
+function importSrc(){
+  if(!confirm('「火晶取得スケジュール」の入手源と日程で、このツールの入手源を置き換えますか？')) return;
+  if(!readSrcTool()){alert('この端末に「火晶取得スケジュール」の保存データがありません');return;}
+  save();render();alert('取り込みました');
+}
+
+// ============================================================
+// MODALS / BACKUP
+// ============================================================
+function showModal(id){$(id).style.display='flex';}
+function hideModal(id){$(id).style.display='none';}
+function showBackup(){$('bkup-out').value=JSON.stringify(S);$('bkup-in').value='';showModal('bkup-modal');}
+function copyBackup(btn){
+  const ta=$('bkup-out');ta.select();
+  const done=()=>{btn.textContent='コピーしました';setTimeout(()=>btn.textContent='コピー',1500);};
+  if(navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done,()=>{document.execCommand('copy');done();});
+  else{document.execCommand('copy');done();}
+}
+function restoreBackup(){
+  try{
+    const d=JSON.parse($('bkup-in').value.trim());
+    if(!d||!Array.isArray(d.src)) throw 0;
+    applyLoaded(d);save();syncInputs();render();hideModal('bkup-modal');alert('データを復元しました');
+  }catch(e){alert('データの形式が正しくありません');}
+}
+function clearAll(){
+  if(!confirm('全設定をリセットしますか？')) return;
+  try{localStorage.removeItem(LS_KEY);}catch(e){}
+  S=defState();syncInputs();render();
+}
+function syncInputs(){
+  $('p-start').value=S.start;$('p-end').value=S.end;
+  $('p-own').value=S.own||'';$('p-goal').value=S.goal||'';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+S=defState();load();syncInputs();render();
+</script>
+</body>
+</html>
