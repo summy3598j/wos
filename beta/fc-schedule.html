@@ -124,7 +124,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v35</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v36</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -233,13 +233,13 @@ const PRESET=[
   {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},parts:[{k:'stg',l:'到達',n:'チャプター',st:[6,8,16,20,48,72,72,72,72,72]}],pv:{stg:0},ref:'公式Wikiのチャプター報酬の合計'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,at:{w:['koi'],dow:6,len:1},pv:{win:6,item:3,pt:1},ref:'ゲーム内の報酬詳細の個数。対決は戦略ポイントが0でない回数',
     parts:[{k:'win',l:'対決',n:'回',st:[5,5,10,10,10,10]},{k:'item',l:'投下アイテム',sl:['5個使用','10個使用','15個使用'],st:[5,5,10]},{k:'pt',l:'戦略ポイント',sl:['25,000到達'],st:[10]}]},
-  {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},old:50,ck:['pt'],o:{al:0,pt:0},ref:'個人戦功報酬。個数は攻略サイトの表の値'},
+  {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},ck:['pt'],o:{al:0,pt:0},ref:'個人戦功報酬。個数は攻略サイトの表の値'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,fixed:true,date:'2026-12-28',every:3,len:3,tr:0,df:0,
     tbl:[['勇者試練',[0,0,0,45,54]],['エピック試練',[56,58,60,63,65]],['伝説試練',[67,69,71,73]]],ref:'達成報酬の最大値（攻略サイトの表のLv.50。現在はLv.25で到達する前提）。伝説試練のHELLは個数の情報がないため手入力'},
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ck:['lucky'],o:{nm:4},ref:'不定期開催（攻略サイトでは月1〜2回・2日間）のため、パックを交換する日と間隔を入力。無課金で集まる火晶煤は1回の開催で25個（ダイヤ7,500込み）なので、煤50個のパックは2回の開催で1つ。個数は宝箱を期待値12.8個で計算した値で、中身はサーバーの進行度で変わります'},
 ];
 // 報酬ごとにチェックで有効・無効を選ぶ入手源。sel=条件の選択肢、items=[キー, 名前, 個数(選択した条件, 日付), 項目専用の選択肢]
-// s.ck=有効な項目、s.o=選択中の番号。amt は「その他」(名前は oth)として加算
+// s.ck=有効な項目、s.o=選択中の番号。amt は「その他」(名前は oth、空なら欄なし)として加算
 const RK=['1位','2位','3〜5位','6〜10位','11〜20位','21〜50位'];
 const AL_STAR=[[10,15,20,25],[5,10,15,20]]; // [勝敗][スターレベル]
 const AL_RANK=[ // [勝敗][スターレベル][順位]
@@ -260,7 +260,7 @@ const OPT={
   // [自動, 火晶Lv8解放前, 火晶Lv8解放後, 火晶Lv10解放後]
   fang:{sel:{},items:[
     ['ex','火晶を上限まで交換',(o,d)=>[d-S.sv0>=330?49:36,36,49,64][o.lv],{lv:['自動','火晶Lv8解放前（6個×6回）','火晶Lv8解放後（7個×7回）','火晶Lv10解放後（8個×8回）']}]]},
-  canyon:{sel:{},items:[
+  canyon:{oth:'',sel:{},items:[
     ['pt','個人戦功報酬',o=>CY_PT[o.al][o.pt],{al:['同盟1位','同盟2位','同盟3位'],pt:['戦功12万以上','戦功9万以上','戦功6万以上','戦功3万以上','戦功5千以上']}]]},
   reactivate:{sel:{},items:[
     ['lucky','ラッキー（煤50）',()=>9*FC_BOX],
@@ -317,7 +317,7 @@ function readSrc(p,d){
   if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
   if(OPT[p.id]){
     const c=OPT[p.id],ls=Object.assign({},c.sel,...c.items.map(x=>x[3]));
-    if(!d.ck&&p.old===s.amt) s.amt=0; // 以前「参考」に出していた値は新しい初期値に置き換える
+    if(OPT[p.id].oth===''||!d.ck&&p.old===s.amt) s.amt=0; // 以前「参考」に出していた値は新しい初期値に置き換える
     s.ck=Array.isArray(d.ck)?c.items.map(x=>x[0]).filter(k=>d.ck.includes(k)):s.amt?[]:[...p.ck]; // 個数だけの旧データは「その他」のまま
     s.o=Object.fromEntries(Object.keys(p.o).map(k=>[k,Math.min(ls[k].length-1,Math.round(num(d.o?.[k]??p.o[k])))]));
   }
@@ -491,7 +491,7 @@ function srcCard(s){
   else if(OPT[s.id]){
     const osel=m=>Object.entries(m||{}).map(([k,v])=>sel(s.o[k],v.map((x,i)=>[i,x]),`setOpt('${s.id}','${k}',+this.value)`)).join('');
     row+=osel(OPT[s.id].sel)+OPT[s.id].items.map(([k,l,f,m])=>`<span class="pt"><label class="ck"><input type="checkbox"${s.ck.includes(k)?' checked':''} onchange="toggleOpt('${s.id}','${k}')">${l} <b>${fmt1(f(s.o,today()))}</b>個</label>${s.ck.includes(k)?osel(m):''}</span>`).join('')
-      +`<span class="pt"><span>${OPT[s.id].oth||'その他'}</span>${inp('amt',1)}<span>個</span></span>`;
+      +(OPT[s.id].oth===''?'':`<span class="pt"><span>${OPT[s.id].oth||'その他'}</span>${inp('amt',1)}<span>個</span></span>`);
   }
   else if(s.tbl) row+=sel(s.tr,[...s.tbl.map((x,i)=>[i,x[0]]),[-1,'手入力']],`setTrial('${s.id}',+this.value)`)
     +(s.tr<0?inp('amt',1)+'<span>個</span>':sel(s.df,s.tbl[s.tr][1].map((v,i)=>[i,`${DIFF[i]}（${v}個）`]),`onSrc('${s.id}','df',this)`));
