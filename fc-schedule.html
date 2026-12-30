@@ -91,7 +91,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v7</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v8</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -182,11 +182,11 @@ const PRESET=[
   {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,ref:'個数は未確認'},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,date:'',every:4,ref:'参考: 個人戦功報酬 最大50個'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,date:'2026-12-28',every:3,len:3,ref:'参考: 最大54個。土〜月の3日間、最終日に計上'},
-  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,date:'2027-01-03',every:4,ref:'月1回（4週ごとで計算）。開催週の日曜に計上。個数は未確認'},
-  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
-  {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
-  {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
-  {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
+  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,date:'2027-01-03',every:4,ref:'4週ごと。開催週の日曜に計上。個数は未確認'},
+  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ref:'4週ごと。直近か次回の開催日を入力。個数は未確認'},
+  {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,date:'',every:4,ref:'4週ごと。直近か次回の開催日を入力。個数は未確認'},
+  {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,date:'',every:4,ref:'4週ごと。直近か次回の開催日を入力。個数は未確認'},
+  {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,date:'',every:4,ref:'4週ごと。直近か次回の開催日を入力。個数は未確認'},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,date:'2026-12-29',every:2,len:2,ref:'参考: 3個。最強王国・氷原の支配者の週の月〜火、最終日に計上'},
 ];
 const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
@@ -225,7 +225,7 @@ function readSrc(p,d){
   if(p.n!==undefined) s.n=Math.round(num(d.n,99));
   if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
   if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
-  if(p.kind==='event'){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||!p.date?d.every:p.every)));}
+  if(p.kind==='event'){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||d.every?d.every:p.every)));}
   return s;
 }
 function applyLoaded(d){
