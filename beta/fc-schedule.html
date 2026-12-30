@@ -95,9 +95,11 @@ input,select{outline:none;}
 </head>
 <body>
 
+<div id="page-main">
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v16</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v17</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
+  <button class="hdr-btn" onclick="openCfg()" aria-label="設定">⚙️</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
 </div>
@@ -137,6 +139,22 @@ input,select{outline:none;}
   <div class="foot">日付は日本時間9:00（UTC 0:00）切り替え。累計は所持数を含みます。個数は期待値で、小数は表示時に四捨五入しています。</div>
 </div>
 
+</div>
+
+<div id="page-cfg" style="display:none;">
+  <div class="hdr" style="position:sticky;top:0;z-index:10;">
+    <button class="hdr-btn" style="margin:0 10px 0 0;padding:4px 10px;" onclick="closeCfg()">‹ 戻る</button>
+    <h1>⚙️ 初期値の設定</h1>
+  </div>
+  <div class="foot" style="padding:8px 12px 0;font-size:11px;color:#94a3b8;">ここで変えた値は初期値として保存され、今の計算にもすぐ反映されます。入手源タブでの変更は初期値を変えません。「クリア」でここの初期値に戻ります。</div>
+  <div class="add" style="padding-top:8px;">
+    <button onclick="defFromNow()">今の入力を初期値にする</button>
+    <button onclick="defReset()">初期値を元に戻す</button>
+  </div>
+  <div id="cfg"></div>
+  <div class="foot"></div>
+</div>
+
 <div id="help-modal" onclick="if(event.target===this)hideModal(this.id)">
   <div class="help-box">
     <div class="help-ttl">📅 火晶取得スケジュール 使い方</div>
@@ -144,6 +162,7 @@ input,select{outline:none;}
     <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは火晶を受け取る日（過去の開催日でも可）と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡します。「今週」の表示がゲーム内と違う場合は選び直してください。火晶は週の最終日（日曜）にまとめて計上します。一覧にないものは下の「＋」で追加できます。</p></div>
     <div class="help-sec"><h3>錬成実験室の回数</h3><p>今日のサーバー日数を入れると、1日の精製回数を日付ごとに自動で切り替えて計算します。切り替わる日は攻略サイトの目安なので、ゲーム内の回数と違う場合は「自動」以外を選んでください。</p></div>
     <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
+    <div class="help-sec"><h3>④ 設定（初期値の変更）</h3><p>右上の⚙️で設定ページを開くと、期間の長さ・サーバー日数・主要イベントの並び・各入手源のON/OFF、個数、日付、周期の初期値を変更できます。変更は今の計算にも反映され、「クリア」したときもこの初期値に戻ります。入手源タブで入力済みの内容をまとめて初期値にしたいときは「今の入力を初期値にする」を押してください。</p></div>
     <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1回0〜2個で確率が不明なため、平均1個を仮の値にしています。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
@@ -225,11 +244,16 @@ const IS_BETA=location.pathname.includes('/beta/');
 const LS_KEY=IS_BETA?'beta_fcs1':'fcs1';
 if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
 
-const defState=()=>({start:toStr(today()),end:toStr(today()+89),own:0,goal:0,tab:'src',gran:'week',rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,src:PRESET.map(p=>({...p}))});
+const LS_DEF=LS_KEY+'_def';
+const cp=src=>src.map(p=>{const s={...p};if(s.sel)s.sel=[...s.sel];return s;});
+const factory=()=>({days:90,rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,src:cp(PRESET)});
+let D=factory(); // 初期値（設定ページで変更）
+const defState=()=>({start:toStr(today()),end:toStr(today()+D.days-1),own:0,goal:0,tab:'src',gran:'week',rot:{...D.rot},sv0:D.sv0,src:cp(D.src)});
 let S=defState();
 const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
+function saveDef(){try{localStorage.setItem(LS_DEF,JSON.stringify(D));}catch(e){}}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 const fixDate=(s,v)=>{const d=toDay(v);return s.fix&&d!==null?toStr(monOf(d)+(s.fix+6)%7):v;};
 function readSrc(p,d){
@@ -249,18 +273,29 @@ function applyLoaded(d){
   s.own=num(d.own);s.goal=num(d.goal);
   s.tab=d.tab==='sch'?'sch':'src';
   if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
+  readCommon(s,d,D.src);
+  S=s;
+}
+function readCommon(s,d,base){
   if(d.rot&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx};
   if(Number.isInteger(d.sv0)) s.sv0=d.sv0;
   const src=d.src.filter(x=>x&&typeof x==='object');
   const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
   if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
-  s.src=PRESET.map(p=>{const x=src.find(y=>y.id===p.id);return x?readSrc(p,x):{...p};});
+  s.src=cp(base.filter(p=>!p.custom)).map(p=>{const x=src.find(y=>y.id===p.id);return x?readSrc(p,x):p;});
   src.filter(x=>x.custom&&KINDS.some(k=>k[0]===x.kind)).forEach((x,i)=>{
     s.src.push(readSrc({id:'c'+i,custom:true,kind:x.kind,name:String(x.name||'追加分').slice(0,30)},x));
   });
-  S=s;
 }
-function load(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(d&&Array.isArray(d.src))applyLoaded(d);}catch(e){}}
+function applyDef(d){
+  const s=factory();
+  s.days=Math.min(MAX_DAYS,Math.max(1,Math.round(num(d.days))||90));
+  readCommon(s,d,PRESET);
+  D=s;
+}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(LS_DEF)||'null');if(d&&Array.isArray(d.src)){applyDef(d);S=defState();}}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(d&&Array.isArray(d.src))applyLoaded(d);}catch(e){}}
 
 // ============================================================
 // MUTATORS
@@ -273,18 +308,47 @@ function onPlan(){
 }
 function setToday(){S.start=toStr(today());$('p-start').value=S.start;save();renderCalc();}
 function setTab(t){S.tab=t;save();render();}
+const inCfg=()=>location.hash==='#settings';
+let cfgOpened=false,mainY=0;
+function openCfg(){mainY=scrollY;cfgOpened=true;location.hash='settings';}
+function closeCfg(){if(cfgOpened)history.back();else{history.replaceState(null,'',location.pathname+location.search);render();}}
+window.addEventListener('hashchange',()=>{render();if(!inCfg())cfgOpened=false;scrollTo(0,inCfg()?0:mainY);});
 function setGran(g){S.gran=g;save();renderCalc();}
-function setRot(i){S.rot={base:toStr(monOf(today())),idx:i};save();render();}
-function setSv(el){S.sv0=today()-Math.round(num(el.value,9999));save();render();}
-function setLab(id,v){const s=S.src.find(x=>x.id===id);s.auto=!v;if(v)s.n=v;save();render();}
-function toggleSrc(id,el){S.src.find(s=>s.id===id).on=el.checked;save();render();}
-function onSrc(id,k,el){
-  const s=S.src.find(x=>x.id===id);
-  if(k==='date') el.value=fixDate(s,el.value);
-  s[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);
-  save();renderCalc();
+// t=1 は設定ページからの変更。初期値(D)と現在の値(S)の両方を変える
+const commit=t=>{if(t)saveDef();save();};
+function upd(id,t,keys,f){
+  const s=(t?D:S).src.find(x=>x.id===id);f(s);
+  if(!t) return;
+  const x=S.src.find(y=>s.custom?y.custom&&y.name===s.name&&y.kind===s.kind:y.id===id);
+  if(x) keys.forEach(k=>{x[k]=Array.isArray(s[k])?[...s[k]]:s[k];});
 }
-function toggleCh(id,i){const s=S.src.find(x=>x.id===id);s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);save();render();}
+function setRot(i,t){const r={base:toStr(monOf(today())),idx:i};S.rot={...r};if(t)D.rot=r;commit(t);render();}
+function setSv(el,t){S.sv0=today()-Math.round(num(el.value,9999));if(t)D.sv0=S.sv0;commit(t);render();}
+function setLab(id,v,t){upd(id,t,['auto','n'],s=>{s.auto=!v;if(v)s.n=v;});commit(t);render();}
+function toggleSrc(id,el,t){upd(id,t,['on'],s=>{s.on=el.checked;});commit(t);render();}
+function toggleCh(id,i,t){upd(id,t,['sel'],s=>{s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);});commit(t);render();}
+function onSrc(id,k,el,t){
+  upd(id,t,[k],s=>{
+    if(k==='date') el.value=fixDate(s,el.value);
+    s[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);
+  });
+  commit(t);renderCalc();
+}
+function setDays(el){
+  D.days=Math.min(MAX_DAYS,Math.max(1,Math.round(num(el.value))||90));el.value=D.days;
+  const a=toDay(S.start);
+  if(a!==null){S.end=toStr(a+D.days-1);syncInputs();}
+  commit(1);renderCalc();
+}
+function defFromNow(){
+  if(!confirm('入手源タブの今の内容を初期値にしますか？')) return;
+  D={days:D.days,rot:{...S.rot},sv0:S.sv0,src:cp(S.src)};saveDef();render();
+}
+function defReset(){
+  if(!confirm('設定ページの初期値を、変更前の値に戻しますか？\n（今の入力はそのまま残ります）')) return;
+  try{localStorage.removeItem(LS_DEF);}catch(e){}
+  D=factory();render();
+}
 function addSrc(kind){
   const name=(prompt('入手源の名前')||'').trim().slice(0,30);
   if(!name) return;
@@ -301,11 +365,11 @@ function delSrc(id){
 // ============================================================
 // CALC
 // ============================================================
-const labN=d=>(LAB_STEPS.find(x=>d-S.sv0>=x[0])||[0,0])[1];
+const labN=(d,sv0=S.sv0)=>(LAB_STEPS.find(x=>d-sv0>=x[0])||[0,0])[1];
 const cnt=(s,d)=>s.n===undefined?1:s.auto?labN(d):s.n;
 const gain=(s,d=today())=>s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):cnt(s,d)*s.amt;
 const gainOn=(s,d)=>gain(s,d)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
-const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
+const mainOf=(d,R=S.rot)=>MAIN[(((monOf(d)-monOf(toDay(R.base)))/7+R.idx)%4+4)%4];
 function occurs(s,d){
   if(s.kind==='daily') return true;
   if(s.kind==='weekly') return dowOf(d)===s.dow;
@@ -355,31 +419,38 @@ function nextText(s){
   const p=s.every*7,d=b>=t?b:b+Math.ceil((t-b)/p)*p;
   return '次回 '+(s.len>1?ymd(d-s.len+1)+'〜':'')+ymd(d);
 }
-function srcCard(s){
-  const inp=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s[k]||''}" placeholder="0" oninput="onSrc('${s.id}','${k}',this)">`;
+function srcCard(s,t=0){
+  const sv0=(t?D:S).sv0,open=t||s.on;
+  const inp=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s[k]||''}" placeholder="0" oninput="onSrc('${s.id}','${k}',this,${t})">`;
   let row='';
-  if(s.kind==='event') row+=`<span>受取日</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
-  if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
-  if(s.ch) row+=`<span>1回 <b style="color:#f97316;">${fmtN(gain(s))}</b> 個</span><div class="chs"><span>クリアするチャプター</span>${s.ch.map((v,i)=>`<button class="${s.sel.includes(i)?'on':''}" onclick="toggleCh('${s.id}',${i})"><b>${i+1}</b>${v}個</button>`).join('')}</div>`;
+  if(s.kind==='event') row+=`<span>受取日</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this,${t})">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this,${t})`);
+  if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this,${t})`);
+  if(s.ch) row+=`<span>1回 <b style="color:#f97316;">${fmtN(gain(s))}</b> 個</span><div class="chs"><span>クリアするチャプター</span>${s.ch.map((v,i)=>`<button class="${s.sel.includes(i)?'on':''}" onclick="toggleCh('${s.id}',${i},${t})"><b>${i+1}</b>${v}個</button>`).join('')}</div>`;
   else if(s.auto!==undefined){
-    const next=[...LAB_STEPS].reverse().find(x=>S.sv0+x[0]>today());
-    row=`<span>今日はサーバー</span><input class="inp" type="number" min="0" step="1" inputmode="numeric" value="${today()-S.sv0}" onchange="setSv(this)"><span>日目</span><div style="width:100%;"></div><span>1日</span>`
-      +sel(s.auto?0:s.n,[[0,`自動（${labN(today())}回）`],...[5,6,7,8].map(n=>[n,n+'回'])],`setLab('${s.id}',+this.value)`)+`<span>× 平均</span>${inp('amt',0.01)}<span>個</span>`
-      +(s.auto&&next?`<span style="width:100%;color:#60a5fa;">${ymd(S.sv0+next[0])}から${next[1]}回</span>`:'');
+    const next=[...LAB_STEPS].reverse().find(x=>sv0+x[0]>today());
+    row=`<span>今日はサーバー</span><input class="inp" type="number" min="0" step="1" inputmode="numeric" value="${today()-sv0}" onchange="setSv(this,${t})"><span>日目</span><div style="width:100%;"></div><span>1日</span>`
+      +sel(s.auto?0:s.n,[[0,`自動（${labN(today(),sv0)}回）`],...[5,6,7,8].map(n=>[n,n+'回'])],`setLab('${s.id}',+this.value,${t})`)+`<span>× 平均</span>${inp('amt',0.01)}<span>個</span>`
+      +(s.auto&&next?`<span style="width:100%;color:#60a5fa;">${ymd(sv0+next[0])}から${next[1]}回</span>`:'');
   }
   else row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
-  if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
+  if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this,${t})`);
   return `<div class="r-card${s.on?'':' off'}">
-    <div class="r-hdr"><label class="s-chk"><input type="checkbox"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"><span class="s-name">${esc(s.name)}</span></label><span class="s-sum" id="sum-${s.id}"></span>${s.custom?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>
-    ${s.on?`<div class="s-body"><div class="s-row">${row}</div>${s.kind==='event'?`<div class="s-ref" id="next-${s.id}"></div>`:''}${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
+    <div class="r-hdr"><label class="s-chk"><input type="checkbox"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this,${t})"><span class="s-name">${esc(s.name)}</span></label>${t?'':`<span class="s-sum" id="sum-${s.id}"></span>`}${s.custom&&!t?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>
+    ${open?`<div class="s-body"><div class="s-row">${row}</div>${s.kind==='event'&&!t?`<div class="s-ref" id="next-${s.id}"></div>`:''}${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
   </div>`;
 }
-function rotSel(){
-  const m=monOf(today()),cur=mainOf(m).id;
-  return `<div class="s-row" style="padding:0 2px 6px;"><span>今週 ${md(m)}〜${md(m+6)}</span>${sel(MAIN.findIndex(x=>x.id===cur),MAIN.map((x,i)=>[i,x.name]),'setRot(+this.value)')}</div>`;
+function rotSel(t=0){
+  const m=monOf(today()),cur=mainOf(m,(t?D:S).rot).id;
+  return `<div class="s-row" style="padding:0 2px 6px;"><span>今週 ${md(m)}〜${md(m+6)}</span>${sel(MAIN.findIndex(x=>x.id===cur),MAIN.map((x,i)=>[i,x.name]),`setRot(+this.value,${t})`)}</div>`;
+}
+function cfgHtml(){
+  return `<div class="grp"><div class="grp-ttl">期間</div><div class="s-row" style="padding:0 2px;"><span>開始日から</span><input class="inp" type="number" min="1" step="1" inputmode="numeric" value="${D.days}" onchange="setDays(this)"><span>日間</span></div></div>`
+    +KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}</div>${k==='main'?rotSel(1):''}${D.src.filter(s=>s.kind===k).map(s=>srcCard(s,1)).join('')}</div>`).join('');
 }
 function render(){
-  $('groups').innerHTML=KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${k==='main'?rotSel():''}${S.src.filter(s=>s.kind===k).map(srcCard).join('')}</div>`).join('');
+  $('groups').innerHTML=KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${k==='main'?rotSel():''}${S.src.filter(s=>s.kind===k).map(s=>srcCard(s)).join('')}</div>`).join('');
+  $('cfg').innerHTML=inCfg()?cfgHtml():'';
+  $('page-main').style.display=inCfg()?'none':'';$('page-cfg').style.display=inCfg()?'':'none';
   ['src','sch'].forEach(t=>{$('tab-'+t).style.display=S.tab===t?'':'none';$('m-'+t).className='mode-btn'+(S.tab===t?' on':'');});
   renderCalc();
 }
@@ -441,7 +512,7 @@ function renderSched(R){
 // ============================================================
 function showModal(id){$(id).style.display='flex';}
 function hideModal(id){$(id).style.display='none';}
-function showBackup(){$('bkup-out').value=JSON.stringify(S);$('bkup-in').value='';showModal('bkup-modal');}
+function showBackup(){$('bkup-out').value=JSON.stringify({...S,def:D});$('bkup-in').value='';showModal('bkup-modal');}
 function copyBackup(btn){
   const ta=$('bkup-out');ta.select();
   const done=()=>{btn.textContent='コピーしました';setTimeout(()=>btn.textContent='コピー',1500);};
@@ -452,11 +523,12 @@ function restoreBackup(){
   try{
     const d=JSON.parse($('bkup-in').value.trim());
     if(!d||!Array.isArray(d.src)) throw 0;
+    if(d.def&&Array.isArray(d.def.src)){applyDef(d.def);saveDef();}
     applyLoaded(d);save();syncInputs();render();hideModal('bkup-modal');alert('データを復元しました');
   }catch(e){alert('データの形式が正しくありません');}
 }
 function clearAll(){
-  if(!confirm('全設定をリセットしますか？')) return;
+  if(!confirm('入力をすべて初期値に戻しますか？\n（設定ページの初期値は残ります）')) return;
   try{localStorage.removeItem(LS_KEY);}catch(e){}
   S=defState();syncInputs();render();
 }
