@@ -104,7 +104,7 @@ input,select{outline:none;}
 
 <div id="page-main">
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v23</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v24</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="openCfg()" aria-label="設定">⚙️</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
@@ -200,7 +200,7 @@ input,select{outline:none;}
 // DATA
 // kind: daily=毎日 / weekly=毎週(dow 0=日) / main=主要イベントの週の日曜 / event=date から every 週ごと(0=1回のみ、len=開催日数で date は最終日)
 // at=主要イベント w の週の dow 曜日が最終日(計上日)、fixed=date と every を変更不可にする
-// parts=内訳。個数は pv[k]、st(段階ごとの報酬)があるときは pv[k]=到達段階で、そこまでの合計
+// parts=内訳。個数は pv[k]、max=上限、st(段階ごとの報酬)があるときは pv[k]=到達段階で、そこまでの合計
 // auto=回数をサーバー日数から決める（n は使わない）
 // ch=選択肢ごとの個数、chl=その名前(チェックボックス)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
@@ -213,14 +213,14 @@ const PRESET=[
   {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
   {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
-  {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,ref:'参考: 最大50個'},
+  {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ（最大100）',max:100}],pv:{pre:5,shop:0}},
   {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ref:'参考: 最大65個'},
   {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0},
-  {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,parts:[{k:'rew',l:'イベント報酬'},{k:'stg',l:'バルド宝箱',st:[20,0,30]}],pv:{rew:0,stg:0}},
+  {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,parts:[{k:'stg',l:'バルド宝箱',st:[20,0,30]}],pv:{stg:0}},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},ref:'参考: 3個'},
   {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5},ch:[80,50,350],chl:['1日','2日','最終'],sel:[]},
   {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,at:{w:['state'],dow:0,len:1},parts:[{k:'mis',l:'リーグミッション'},{k:'shop',l:'リーグショップ'}],pv:{mis:0,shop:0}},
-  {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,at:{w:['alliance'],dow:6,len:2}},
+  {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,at:{w:['alliance'],dow:6,len:2},ref:'課金額で変わるため、もらえる数を入力'},
   {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},parts:[{k:'stg',l:'到達',n:'チャプター',st:[6,8,16,20,48,72,72,72,72,72]}],pv:{stg:0},ref:'公式Wikiのチャプター報酬の合計'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,at:{w:['koi'],dow:6,len:1}},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},ref:'参考: 個人戦功報酬 最大50個'},
@@ -271,8 +271,11 @@ function readSrc(p,d){
   if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
   if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
   if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
-  if(p.parts) s.pv=Object.fromEntries(Object.keys(p.pv).map((k,i)=>[k,num(d.pv?d.pv[k]:i?0:d.amt)]));
-  if(p.parts) p.parts.forEach(x=>{if(x.st) s.pv[x.k]=Math.min(x.st.length,Math.round(num(d.pv?d.pv[x.k]:Array.isArray(d.sel)&&d.sel.length?Math.max(...d.sel)+1:0)));});
+  if(p.parts) s.pv=Object.fromEntries(p.parts.map((x,i)=>{
+    let v=d.pv&&d.pv[x.k]!==undefined?num(d.pv[x.k]):null;
+    if(v===null) v=x.st?(Array.isArray(d.sel)&&d.sel.length?Math.max(...d.sel)+1:p.pv[x.k]):!d.pv&&!i?num(d.amt):p.pv[x.k];
+    return [x.k,x.st?Math.min(x.st.length,Math.round(v)):Math.min(x.max||1e7,v)];
+  }));
   if(p.kind==='event'&&!p.at&&!p.fixed){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||d.every?d.every:p.every)));}
   return s;
 }
@@ -347,7 +350,7 @@ function onSrc(id,k,el,t){
   });
   commit(t);renderCalc();
 }
-function onPart(id,k,el,t){upd(id,t,['pv'],s=>{s.pv[k]=num(el.value);});commit(t);renderCalc();}
+function onPart(id,k,el,t){upd(id,t,['pv'],s=>{const m=s.parts.find(x=>x.k===k).max;if(m&&num(el.value)>m)el.value=m;s.pv[k]=num(el.value);});commit(t);renderCalc();}
 function setDays(el){
   D.days=Math.min(MAX_DAYS,Math.max(1,Math.round(num(el.value))||84));el.value=D.days;
   const a=toDay(S.start);
