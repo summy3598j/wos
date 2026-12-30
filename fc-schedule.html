@@ -67,6 +67,11 @@ input,select{outline:none;}
 .s-row .inp{width:62px;}
 .s-row .inp[type=date]{width:138px;font-size:12px;}
 .s-row select.inp{width:auto;font-size:12px;}
+.chs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;}
+.chs span{grid-column:1/-1;}
+.chs button{background:#0d1b2a;border:1px solid #334155;border-radius:6px;color:#64748b;font-size:10px;padding:4px 0;}
+.chs button b{display:block;font-size:13px;}
+.chs button.on{background:#1e3a5c;border-color:#3b82f6;color:#93c5fd;}
 .s-ref{font-size:10px;color:#64748b;line-height:1.5;margin-top:4px;}
 .add{display:flex;gap:6px;padding:4px 8px 0;}
 .add button{flex:1;background:#1e3a5c;color:#60a5fa;border-radius:8px;padding:9px 0;font-size:12px;font-weight:700;}
@@ -91,7 +96,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v12</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v13</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -166,6 +171,7 @@ input,select{outline:none;}
 // ============================================================
 // DATA
 // kind: daily=毎日 / weekly=毎週(dow 0=日) / main=主要イベントの週の日曜 / event=date から every 週ごと(0=1回のみ、len=開催日数で date は最終日)
+// ch=チャプターごとの個数、sel=クリアするチャプターの番号(0始まり)。ch があるときは amt を使わない
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
@@ -186,7 +192,7 @@ const PRESET=[
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ref:'4週ごと。直近か次回の開催日を入力。個数は未確認'},
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,date:'2027-01-09',every:4,len:2,ref:'同盟大作戦の週の金〜土、最終日に計上。個数は未確認'},
   {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,date:'2027-01-03',every:4,ref:'最強王国の週。開催週の日曜に計上。個数は未確認'},
-  {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,date:'2027-01-15',every:4,len:3,ref:'氷原の支配者の週の水〜金、最終日に計上。個数は未確認'},
+  {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,ch:[6,8,16,20,48,72,72,72,72,72],sel:[],date:'2027-01-15',every:4,len:3,ref:'氷原の支配者の週の水〜金、最終日に計上。個数は公式Wikiのチャプター報酬（途中で失敗すると0個）'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,date:'2027-01-16',every:4,ref:'氷原の支配者の週の土曜。個数は未確認'},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,date:'2026-12-29',every:2,len:2,ref:'参考: 3個。最強王国・氷原の支配者の週の月〜火、最終日に計上'},
 ];
@@ -224,6 +230,7 @@ function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 function readSrc(p,d){
   const s={...p,on:!!d.on,amt:num(d.amt)};
   if(p.n!==undefined) s.n=Math.round(num(d.n,99));
+  if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
   if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
   if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
   if(p.kind==='event'){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||d.every?d.every:p.every)));}
@@ -267,6 +274,7 @@ function onSrc(id,k,el){
   s[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);
   save();renderCalc();
 }
+function toggleCh(id,i){const s=S.src.find(x=>x.id===id);s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);save();render();}
 function addSrc(kind){
   const name=(prompt('入手源の名前')||'').trim().slice(0,30);
   if(!name) return;
@@ -283,7 +291,7 @@ function delSrc(id){
 // ============================================================
 // CALC
 // ============================================================
-const gain=s=>(s.n===undefined?1:s.n)*s.amt;
+const gain=s=>s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):(s.n===undefined?1:s.n)*s.amt;
 const gainOn=(s,d)=>gain(s)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
 const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
 function occurs(s,d){
@@ -340,7 +348,8 @@ function srcCard(s){
   let row='';
   if(s.kind==='event') row+=`<span>受取日</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
   if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
-  row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
+  if(s.ch) row+=`<span>1回 <b style="color:#f97316;">${fmtN(gain(s))}</b> 個</span><div class="chs"><span>クリアするチャプター</span>${s.ch.map((v,i)=>`<button class="${s.sel.includes(i)?'on':''}" onclick="toggleCh('${s.id}',${i})"><b>${i+1}</b>${v}個</button>`).join('')}</div>`;
+  else row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
   if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
   return `<div class="r-card${s.on?'':' off'}">
     <div class="r-hdr"><label class="s-chk"><input type="checkbox"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"><span class="s-name">${esc(s.name)}</span></label><span class="s-sum" id="sum-${s.id}"></span>${s.custom?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>
