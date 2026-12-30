@@ -124,7 +124,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v34</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v35</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -223,7 +223,7 @@ const PRESET=[
   {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
   {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ（最大100）',max:100}],pv:{pre:5,shop:0}},
-  {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ck:['pt'],o:{win:0,star:0,place:5},ref:'個数は攻略サイトの表の値。もらえない報酬はチェックを外す'},
+  {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ck:['pt'],o:{win:0,star:0,place:5},ref:'個数は攻略サイトの表の値。もらえない報酬はチェックを外す。雪原行商は1週間の合計を入力'},
   {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0,ck:['mon','fri'],o:{place:11},ref:'個数は攻略サイトの参考値で、開催回数によって増えるとされています。違う場合はチェックを外して「その他」に入力'},
   {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,parts:[{k:'stg',l:'バルド宝箱',st:[20,0,30]}],pv:{stg:0}},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},old:3,ck:['ex'],o:{lv:0},ref:'攻略サイトの交換表の値。自動はサーバー約330日から49個。火晶Lv10解放後は選び直し。上限まで交換しない場合はチェックを外して「その他」に入力'},
@@ -239,7 +239,7 @@ const PRESET=[
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ck:['lucky'],o:{nm:4},ref:'不定期開催（攻略サイトでは月1〜2回・2日間）のため、パックを交換する日と間隔を入力。無課金で集まる火晶煤は1回の開催で25個（ダイヤ7,500込み）なので、煤50個のパックは2回の開催で1つ。個数は宝箱を期待値12.8個で計算した値で、中身はサーバーの進行度で変わります'},
 ];
 // 報酬ごとにチェックで有効・無効を選ぶ入手源。sel=条件の選択肢、items=[キー, 名前, 個数(選択した条件, 日付), 項目専用の選択肢]
-// s.ck=有効な項目、s.o=選択中の番号。amt は「その他」として加算
+// s.ck=有効な項目、s.o=選択中の番号。amt は「その他」(名前は oth)として加算
 const RK=['1位','2位','3〜5位','6〜10位','11〜20位','21〜50位'];
 const AL_STAR=[[10,15,20,25],[5,10,15,20]]; // [勝敗][スターレベル]
 const AL_RANK=[ // [勝敗][スターレベル][順位]
@@ -249,7 +249,7 @@ const KOI_RANK=[100,80,60,50,36,24,12,8,8,6,5,5];
 const CY_PT=[[50,40,30,20,10],[40,30,20,15,10],[30,20,15,10,5]]; // [同盟順位][戦功]
 const FC_BOX=12.8; // 火晶宝箱の期待値: 5個55% 10個27% 20個10.5% 50個5.5% 100個1.5% 200個0.5%
 const OPT={
-  alliance:{sel:{win:['勝利','敗北・引き分け'],star:['スターレベル1〜2','スターレベル3〜5','スターレベル6〜9','スターレベル10以上']},items:[
+  alliance:{oth:'雪原行商',sel:{win:['勝利','敗北・引き分け'],star:['スターレベル1〜2','スターレベル3〜5','スターレベル6〜9','スターレベル10以上']},items:[
     ['pt','月曜 個人ポイント12.5万',()=>15],
     ['star','スターレベル報酬',o=>AL_STAR[o.win][o.star]],
     ['rank','同盟内ランキング',o=>AL_RANK[o.win][o.star][o.place],{place:RK}]]},
@@ -491,7 +491,7 @@ function srcCard(s){
   else if(OPT[s.id]){
     const osel=m=>Object.entries(m||{}).map(([k,v])=>sel(s.o[k],v.map((x,i)=>[i,x]),`setOpt('${s.id}','${k}',+this.value)`)).join('');
     row+=osel(OPT[s.id].sel)+OPT[s.id].items.map(([k,l,f,m])=>`<span class="pt"><label class="ck"><input type="checkbox"${s.ck.includes(k)?' checked':''} onchange="toggleOpt('${s.id}','${k}')">${l} <b>${fmt1(f(s.o,today()))}</b>個</label>${s.ck.includes(k)?osel(m):''}</span>`).join('')
-      +`<span class="pt"><span>その他</span>${inp('amt',1)}<span>個</span></span>`;
+      +`<span class="pt"><span>${OPT[s.id].oth||'その他'}</span>${inp('amt',1)}<span>個</span></span>`;
   }
   else if(s.tbl) row+=sel(s.tr,[...s.tbl.map((x,i)=>[i,x[0]]),[-1,'手入力']],`setTrial('${s.id}',+this.value)`)
     +(s.tr<0?inp('amt',1)+'<span>個</span>':sel(s.df,s.tbl[s.tr][1].map((v,i)=>[i,`${DIFF[i]}（${v}個）`]),`onSrc('${s.id}','df',this)`));
