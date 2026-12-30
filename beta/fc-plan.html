@@ -152,7 +152,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v1</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v2</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -656,7 +656,7 @@ function renderSched(R){
 // ============================================================
 // PLAN（精錬火晶のスーパー精製と FC6〜8 の建築）
 // ============================================================
-// 定数の出典は2025年10月の個人記事。画面の「定数」から変更できる（S.pl.k に保存）
+// 定数の出典は2025年10月の個人記事。画面の「定数」から変更できる（S.pl.k に保存）。司令部・軍医所の FC6・FC7 はゲーム内の値に修正
 const TIERS=[ // 週の累計20回ごと。cost=1回の火晶、p={精錬火晶の個数:確率}
   {cost:20,p:{1:.65,2:.25,3:.10}},
   {cost:50,p:{2:.85,3:.15}},
@@ -670,8 +670,8 @@ const BLD=[
   {id:'lancer',name:'騎兵の陣（槍）',need:[[405,25],[486,37],[486,54]]},
   {id:'marksman',name:'射手の陣（弓）',need:[[405,25],[486,37],[486,54]]},
   {id:'embassy',name:'大使館',need:[[225,13],[270,19],[270,30]]},
-  {id:'command',name:'司令部',need:[[180,13],[216,19],[216,24]]},
-  {id:'infirmary',name:'軍医所',need:[[180,13],[216,19],[216,24]],off:true},
+  {id:'command',name:'司令部',need:[[180,12],[216,18],[216,24]]},
+  {id:'infirmary',name:'軍医所',need:[[180,12],[216,18],[216,24]],off:true},
   {id:'academy',name:'戦争学園',need:[[405,25],[486,37],[486,54]],off:true}];
 // 前提条件（fc-calculator.html の prereq と同じ）。大溶鉱炉FCn に必要な1つ下のFCの建築
 const PRE={6:['embassy','infantry'],7:['embassy','marksman'],8:['embassy','lancer']};
@@ -814,7 +814,7 @@ function planForm(){
     <div class="s-ref">建築：FC6・FC7・FC8に必要な火晶／精錬火晶（全段階の合計）</div>
     ${BLD.map(x=>`<div class="pl-n"><span>${x.name}</span>${needOf(x.id).map((v,i)=>`<div>${v.map((y,j)=>`<input class="inp" type="number" min="0" value="${y}" aria-label="${x.name}FC${i+6}の${j?'精錬火晶':'火晶'}" onchange="setNeed('${x.id}',${i},${j},this)">`).join('')}</div>`).join('')}</div>`).join('')}
     ${P.k?'<div class="s-row"><button class="pl-btn" onclick="resetK()">初期値に戻す</button></div>':''}
-    <div class="s-ref">初期値は2025年10月の個人記事の値で、公式の値ではありません。</div></div>`:''}</div>`;
+    <div class="s-ref">初期値は2025年10月の個人記事の値で、公式の値ではありません（司令部・軍医所のFC6・FC7はゲーム内の値に修正済み）。</div></div>`:''}</div>`;
 }
 function renderPlan(){
   $('plan').innerHTML=planForm();
