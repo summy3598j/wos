@@ -91,7 +91,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v4</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v5</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -136,7 +136,7 @@ input,select{outline:none;}
   <div class="help-box">
     <div class="help-ttl">📅 火晶取得スケジュール 使い方</div>
     <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
-    <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは次に火晶を受け取る日と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡します。「今週」の表示がゲーム内と違う場合は選び直してください。火晶は週の最終日（日曜）にまとめて計上します。一覧にないものは下の「＋」で追加できます。</p></div>
+    <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは火晶を受け取る日（過去の開催日でも可）と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡します。「今週」の表示がゲーム内と違う場合は選び直してください。火晶は週の最終日（日曜）にまとめて計上します。一覧にないものは下の「＋」で追加できます。</p></div>
     <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
     <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1回0〜2個で確率が不明なため、平均1個を仮の値にしています。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
@@ -165,7 +165,7 @@ input,select{outline:none;}
 <script>
 // ============================================================
 // DATA
-// kind: daily=毎日 / weekly=毎週(dow 0=日) / main=主要イベントの週の日曜 / event=date から every 週ごと(0=1回のみ)
+// kind: daily=毎日 / weekly=毎週(dow 0=日) / main=主要イベントの週の日曜 / event=date から every 週ごと(0=1回のみ、len=開催日数で date は最終日)
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
@@ -181,7 +181,7 @@ const PRESET=[
   {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0,ref:'個数は未確認'},
   {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,ref:'個数は未確認'},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,date:'',every:4,ref:'参考: 個人戦功報酬 最大50個'},
-  {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,date:'',every:0,ref:'参考: 最大54個。周期は要確認'},
+  {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,date:'2026-12-28',every:3,len:3,ref:'参考: 最大54個。土〜月の3日間、最終日に計上'},
   {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
@@ -225,7 +225,7 @@ function readSrc(p,d){
   if(p.n!==undefined) s.n=Math.round(num(d.n,99));
   if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
   if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
-  if(p.kind==='event'){s.date=toDay(d.date)===null?'':d.date;s.every=Math.min(12,Math.round(num(d.every)));}
+  if(p.kind==='event'){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||!p.date?d.every:p.every)));}
   return s;
 }
 function applyLoaded(d){
@@ -327,16 +327,23 @@ function calc(){
 // ============================================================
 const fmtN=v=>Math.round(v).toLocaleString();
 const sel=(v,opts,fn)=>`<select class="inp" onchange="${fn}">${opts.map(o=>`<option value="${o[0]}"${o[0]===v?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+function nextText(s){
+  const b=toDay(s.date),t=today();
+  if(b===null) return '';
+  if(b<t&&!s.every) return '次回なし（受取日が過去）';
+  const p=s.every*7,d=b>=t?b:b+Math.ceil((t-b)/p)*p;
+  return '次回 '+(s.len>1?ymd(d-s.len+1)+'〜':'')+ymd(d);
+}
 function srcCard(s){
   const inp=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s[k]||''}" placeholder="0" oninput="onSrc('${s.id}','${k}',this)">`;
   let row='';
-  if(s.kind==='event') row+=`<span>次回</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
+  if(s.kind==='event') row+=`<span>受取日</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this)">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this)`);
   if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
   row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
   if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
   return `<div class="r-card${s.on?'':' off'}">
     <div class="r-hdr"><label class="s-chk"><input type="checkbox"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"><span class="s-name">${esc(s.name)}</span></label><span class="s-sum" id="sum-${s.id}"></span>${s.custom?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>
-    ${s.on?`<div class="s-body"><div class="s-row">${row}</div>${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
+    ${s.on?`<div class="s-body"><div class="s-row">${row}</div>${s.kind==='event'?`<div class="s-ref" id="next-${s.id}"></div>`:''}${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
   </div>`;
 }
 function rotSel(){
@@ -354,6 +361,7 @@ function renderCalc(){
   S.src.forEach(s=>{
     const el=$('sum-'+s.id);
     if(!s.on){el.textContent='';return;}
+    if(s.kind==='event') $('next-'+s.id).textContent=nextText(s);
     if(s.kind==='event'&&toDay(s.date)===null) el.innerHTML='<span class="ng">日付未設定</span>';
     else if(gain(s)+(s.bonus||0)<=0) el.innerHTML='<span class="ng">個数未設定</span>';
     else if(R.err) el.textContent='';
