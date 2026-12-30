@@ -120,7 +120,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v29</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v30</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -207,6 +207,7 @@ input,select{outline:none;}
 // parts=内訳。個数は pv[k]、max=上限、st(段階ごとの報酬)があるときは pv[k]=到達段階で、そこまでの合計
 // auto=回数をサーバー日数から決める（n は使わない）
 // ch=選択肢ごとの個数、chl=その名前(チェックボックス)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
+// tbl=[試練名, 難易度(DIFF)順の最大報酬]、tr/df=選んだ試練と難易度。tr=-1 は手入力で amt を使う
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
@@ -228,9 +229,11 @@ const PRESET=[
   {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},parts:[{k:'stg',l:'到達',n:'チャプター',st:[6,8,16,20,48,72,72,72,72,72]}],pv:{stg:0},ref:'公式Wikiのチャプター報酬の合計'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,at:{w:['koi'],dow:6,len:1}},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},ref:'参考: 個人戦功報酬 最大50個'},
-  {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,fixed:true,date:'2026-12-28',every:3,len:3,ref:'参考: 最大54個（3週ごと）'},
+  {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,fixed:true,date:'2026-12-28',every:3,len:3,tr:0,df:0,
+    tbl:[['勇者試練',[0,0,0,45,54]],['エピック試練',[56,58,60,63,65]],['伝説試練',[67,69,71,73]]],ref:'達成報酬の最大値（攻略サイトの表のLv.50。現在はLv.25で到達する前提）。伝説試練のHELLは個数の情報がないため手入力'},
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ref:'開催週が未確認のため、受取日を入力'},
 ];
+const DIFF=['EASY','NORMAL','HARD','NIGHTMARE','HELL'];
 const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
 // 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
 const MAIN=PRESET.filter(p=>p.kind==='main');
@@ -275,6 +278,15 @@ function readSrc(p,d){
   if(p.base){s.ag=AGNES.includes(d.ag)?d.ag:p.ag;if(d.ag===undefined)s.amt=p.amt;}
   if(p.auto!==undefined) s.auto=d.auto===undefined?p.auto:!!d.auto;
   if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
+  if(p.tbl){
+    if(d.tr===undefined){ // 個数だけの旧データは同じ個数の難易度に置き換える
+      s.tr=s.amt?p.tbl.findIndex(x=>x[1].includes(s.amt)):p.tr;
+      s.df=s.amt&&s.tr>=0?p.tbl[s.tr][1].indexOf(s.amt):p.df;
+    }else{
+      s.tr=p.tbl[d.tr]?d.tr:-1;
+      s.df=Math.min(p.tbl[Math.max(0,s.tr)][1].length-1,Math.round(num(d.df)));
+    }
+  }
   if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
   if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
   if(p.parts) s.pv=Object.fromEntries(p.parts.map((x,i)=>{
@@ -330,6 +342,12 @@ function editSrv(){
   save();render();
 }
 function setLab(id,v){const s=byId(id);s.auto=!v;if(v)s.n=v;save();render();}
+function setTrial(id,v){
+  const s=byId(id);
+  if(v<0) s.amt=gain(s);
+  else s.df=Math.min(s.tbl[v][1].length-1,s.df);
+  s.tr=v;save();render();
+}
 function toggleSrc(id,el){byId(id).on=el.checked;save();render();}
 function toggleCh(id,i){const s=byId(id);s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);save();render();}
 function onSrc(id,k,el){byId(id)[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);save();renderCalc();}
@@ -358,7 +376,7 @@ const labN=d=>(LAB_STEPS.find(x=>d-S.sv0>=x[0])||[0,0])[1];
 const cnt=(s,d)=>s.base?s.base+s.ag:s.n===undefined?1:s.auto?labN(d):s.n;
 const stSum=(p,n)=>p.st.slice(0,n).reduce((a,b)=>a+b,0);
 const partV=(s,p)=>p.st?stSum(p,s.pv[p.k]):s.pv[p.k];
-const gain=(s,d=today())=>s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):s.parts?s.parts.reduce((t,p)=>t+partV(s,p),0):cnt(s,d)*s.amt/(s.per||1);
+const gain=(s,d=today())=>s.tbl&&s.tr>=0?s.tbl[s.tr][1][s.df]:s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):s.parts?s.parts.reduce((t,p)=>t+partV(s,p),0):cnt(s,d)*s.amt/(s.per||1);
 const gainOn=(s,d)=>gain(s,d)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
 const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
 function occurs(s,d){
@@ -422,6 +440,8 @@ function srcCard(s){
   const pin=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s.pv[k]||''}" placeholder="0" oninput="onPart('${s.id}','${k}',this)">`;
   if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${i+1}${p.n||'段階'}まで（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this)`):pin(p.k,1)+'<span>個</span>'}</span>`).join('');
   else if(s.ch) row+=s.ch.map((v,i)=>`<label class="ck"><input type="checkbox"${s.sel.includes(i)?' checked':''} onchange="toggleCh('${s.id}',${i})">${s.chl[i]} <b>${v}</b>個</label>`).join('');
+  else if(s.tbl) row+=sel(s.tr,[...s.tbl.map((x,i)=>[i,x[0]]),[-1,'手入力']],`setTrial('${s.id}',+this.value)`)
+    +(s.tr<0?inp('amt',1)+'<span>個</span>':sel(s.df,s.tbl[s.tr][1].map((v,i)=>[i,`${DIFF[i]}（${v}個）`]),`onSrc('${s.id}','df',this)`));
   else if(s.base) row+=`<span>1日${s.base}件 ＋ アグネス</span>${sel(s.ag,AGNES.map((v,i)=>[v,i?`Lv${i} +${v}件`:'なし']),`onSrc('${s.id}','ag',this)`)}<span>${s.per}件で平均</span>${inp('amt',0.1)}<span>個</span>`;
   else if(s.auto!==undefined){
     const next=[...LAB_STEPS].reverse().find(x=>S.sv0+x[0]>today());
