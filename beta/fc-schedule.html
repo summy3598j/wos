@@ -91,7 +91,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v6</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v7</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -187,7 +187,7 @@ const PRESET=[
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
   {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
-  {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,date:'',every:0,ref:'参考: 3個。周期は未確認'},
+  {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,date:'2026-12-29',every:2,len:2,ref:'参考: 3個。最強王国・氷原の支配者の週の月〜火、最終日に計上'},
 ];
 const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
 // 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
