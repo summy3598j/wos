@@ -72,11 +72,6 @@ input,select{outline:none;}
 .s-row .inp{width:54px;height:27px;}
 .s-row .inp[type=date]{width:138px;font-size:12px;}
 .s-row select.inp{width:auto;font-size:12px;}
-.chs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;}
-.chs span{grid-column:1/-1;}
-.chs button{background:#0d1b2a;border:1px solid #334155;border-radius:6px;color:#64748b;font-size:10px;padding:4px 0;}
-.chs button b{display:block;font-size:13px;}
-.chs button.on{background:#1e3a5c;border-color:#3b82f6;color:#93c5fd;}
 .rot{margin:8px 8px 0;padding:7px 8px;background:#112233;border:1px solid #1e4d7a;border-radius:9px;}
 .pt{display:flex;align-items:center;gap:5px;}
 .pt span{white-space:nowrap;}
@@ -109,7 +104,7 @@ input,select{outline:none;}
 
 <div id="page-main">
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v22</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v23</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="openCfg()" aria-label="設定">⚙️</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
@@ -207,7 +202,7 @@ input,select{outline:none;}
 // at=主要イベント w の週の dow 曜日が最終日(計上日)、fixed=date と every を変更不可にする
 // parts=内訳。個数は pv[k]、st(段階ごとの報酬)があるときは pv[k]=到達段階で、そこまでの合計
 // auto=回数をサーバー日数から決める（n は使わない）
-// ch=選択肢ごとの個数(chl があればその名前のチェックボックス、なければチャプター番号)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
+// ch=選択肢ごとの個数、chl=その名前(チェックボックス)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
@@ -226,7 +221,7 @@ const PRESET=[
   {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5},ch:[80,50,350],chl:['1日','2日','最終'],sel:[]},
   {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,at:{w:['state'],dow:0,len:1},parts:[{k:'mis',l:'リーグミッション'},{k:'shop',l:'リーグショップ'}],pv:{mis:0,shop:0}},
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,at:{w:['alliance'],dow:6,len:2}},
-  {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},ch:[6,8,16,20,48,72,72,72,72,72],sel:[],ref:'公式Wikiのチャプター報酬（途中で失敗すると0個）'},
+  {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},parts:[{k:'stg',l:'到達',n:'チャプター',st:[6,8,16,20,48,72,72,72,72,72]}],pv:{stg:0},ref:'公式Wikiのチャプター報酬の合計'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,at:{w:['koi'],dow:6,len:1}},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},ref:'参考: 個人戦功報酬 最大50個'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,fixed:true,date:'2026-12-28',every:3,len:3,ref:'参考: 最大54個（3週ごと）'},
@@ -277,7 +272,7 @@ function readSrc(p,d){
   if(p.bonus!==undefined) s.bonus=num(d.bonus??p.bonus);
   if(p.dow!==undefined||p.kind==='weekly') s.dow=Math.min(6,Math.round(num(d.dow??p.dow)));
   if(p.parts) s.pv=Object.fromEntries(Object.keys(p.pv).map((k,i)=>[k,num(d.pv?d.pv[k]:i?0:d.amt)]));
-  if(p.parts) p.parts.forEach(x=>{if(x.st) s.pv[x.k]=Math.min(x.st.length,Math.round(s.pv[x.k]));});
+  if(p.parts) p.parts.forEach(x=>{if(x.st) s.pv[x.k]=Math.min(x.st.length,Math.round(num(d.pv?d.pv[x.k]:Array.isArray(d.sel)&&d.sel.length?Math.max(...d.sel)+1:0)));});
   if(p.kind==='event'&&!p.at&&!p.fixed){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||d.every?d.every:p.every)));}
   return s;
 }
@@ -449,9 +444,8 @@ function srcCard(s,t=0){
   if(s.kind==='event'&&!s.at&&!s.fixed) row+=`<span>受取日</span><input class="inp" type="date" value="${s.date}" onchange="onSrc('${s.id}','date',this,${t})">`+sel(s.every,[[0,'1回のみ'],...Array.from({length:12},(_,i)=>[i+1,i?`${i+1}週ごと`:'毎週'])],`onSrc('${s.id}','every',this,${t})`);
   if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this,${t})`);
   const pin=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s.pv[k]||''}" placeholder="0" oninput="onPart('${s.id}','${k}',this,${t})">`;
-  if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${i+1}段階まで（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this,${t})`):pin(p.k,1)+'<span>個</span>'}</span>`).join('');
-  else if(s.chl) row+=s.ch.map((v,i)=>`<label class="ck"><input type="checkbox"${s.sel.includes(i)?' checked':''} onchange="toggleCh('${s.id}',${i},${t})">${s.chl[i]} <b>${v}</b>個</label>`).join('');
-  else if(s.ch) row+=`<span>1回 <b style="color:#f97316;">${fmtN(gain(s))}</b> 個</span><div class="chs"><span>クリアするチャプター</span>${s.ch.map((v,i)=>`<button class="${s.sel.includes(i)?'on':''}" onclick="toggleCh('${s.id}',${i},${t})"><b>${i+1}</b>${v}個</button>`).join('')}</div>`;
+  if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${i+1}${p.n||'段階'}まで（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this,${t})`):pin(p.k,1)+'<span>個</span>'}</span>`).join('');
+  else if(s.ch) row+=s.ch.map((v,i)=>`<label class="ck"><input type="checkbox"${s.sel.includes(i)?' checked':''} onchange="toggleCh('${s.id}',${i},${t})">${s.chl[i]} <b>${v}</b>個</label>`).join('');
   else if(s.auto!==undefined){
     const next=[...LAB_STEPS].reverse().find(x=>sv0+x[0]>today());
     row=`<span>1日</span>`
@@ -528,7 +522,7 @@ function renderSched(R){
     const lab=S.gran==='day'?`${md(r.from)}（${DOW[dowOf(r.from)]}）`:S.gran==='month'?toStr(r.from).slice(0,7).replace('-','/'):wkLab(monOf(r.from))+(r.to-r.from<6?`<div class="sc-p">${r.from===r.to?md(r.from):`${md(r.from)}〜${md(r.to)}`}分のみ計上</div>`:'');
     const m=monOf(r.from);let sep='';
     if(S.gran==='day'&&m!==wk){wk=m;sep=`<div class="sc-w"><span>${wkLab(m)}</span><span>${mainOf(m).name}</span></div>`;}
-    const ev=r.ev.map(e=>`<b>${S.gran==='day'?'':md(e.d)+' '}${esc(e.s.name)} ${fmtN(e.v)}</b>${e.s.parts?`<br>${e.s.parts.filter(p=>partV(e.s,p)>0).map(p=>`${p.l} ${fmtN(partV(e.s,p))}`).join('・')}`:''}`);
+    const ev=r.ev.map(e=>`<b>${S.gran==='day'?'':md(e.d)+' '}${esc(e.s.name)} ${fmtN(e.v)}</b>${e.s.parts&&e.s.parts.length>1?`<br>${e.s.parts.filter(p=>partV(e.s,p)>0).map(p=>`${p.l} ${fmtN(partV(e.s,p))}`).join('・')}`:''}`);
     if(r.daily>0) ev.unshift(`毎日分 ${fmtN(r.daily)}`);
     if(S.gran==='week') ev.unshift(`<span class="sc-m">${mainOf(m).name}</span>`);
     if(goal) ev.push(`<span class="ok">🎯 ${md(R.reach)} 目標到達</span>`);
