@@ -124,7 +124,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v37</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v38</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -229,7 +229,9 @@ const PRESET=[
   {id:'trade',kind:'event',name:'🚚 雪原行商',on:false,amt:0,at:{w:['alliance'],dow:6,len:6},ref:'同盟大作戦と同時開催。1週間にもらえる合計を入力'},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},old:3,ck:['ex'],o:{lv:0},ref:'攻略サイトの交換表の値。自動はサーバー約330日から49個。火晶Lv10解放後は選び直し。上限まで交換しない場合はチェックを外して「その他」に入力'},
   {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5},ch:[80,50,350],chl:['1日','2日','最終'],sel:[]},
-  {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,at:{w:['state'],dow:0,len:1},parts:[{k:'mis',l:'リーグミッション'},{k:'shop',l:'リーグショップ'}],pv:{mis:0,shop:0}},
+  {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,at:{w:['state'],dow:0,len:1},pv:{gat:7,spd:7,buy:0},
+    parts:[{k:'gat',l:'ミッション 資源採集',sl:['10M','20M','30M','40M','50M','60M','70M'],st:[2,2,2,2,2,2,2]},{k:'spd',l:'ミッション 加速消費',sl:['1,000分','2,000分','3,000分','4,000分','5,000分','6,000分','7,000分'],st:[2,2,2,2,2,2,2]},
+      {k:'buy',l:'リーグショップ',n:'回',st:Array(15).fill(6)}],ref:'ミッションは各段階2個。ショップは6個ずつ、15回まで'},
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,at:{w:['alliance'],dow:6,len:2},ref:'課金額で変わるため、もらえる数を入力'},
   {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},parts:[{k:'stg',l:'到達',n:'チャプター',st:[6,8,16,20,48,72,72,72,72,72]}],pv:{stg:0},ref:'公式Wikiのチャプター報酬の合計'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,at:{w:['koi'],dow:6,len:1},pv:{win:6,item:3,pt:1},ref:'ゲーム内の報酬詳細の個数。対決は戦略ポイントが0でない回数',
@@ -359,6 +361,8 @@ function applyLoaded(d){
   if(al&&num(al.amt)&&!src.some(x=>x.id==='trade')){ // 同盟大作戦に入れていた雪原行商の分を移す
     src.push({id:'trade',on:al.on,amt:al.amt});al.ck=al.ck||[];al.amt=0;
   }
+  const lp=(src.find(x=>x.id==='league')||{}).pv;
+  if(lp&&lp.buy===undefined) lp.buy=Math.floor(num(lp.shop)/6); // 個数入力だった旧データ
   s.src=cp(PRESET).map(p=>{const x=src.find(y=>y.id===p.id);return x?readSrc(p,x):p;});
   src.filter(x=>x.custom&&KINDS.some(k=>k[0]===x.kind)).forEach((x,i)=>{
     s.src.push(readSrc({id:'c'+i,custom:true,kind:x.kind,name:String(x.name||'追加分').slice(0,30)},x));
