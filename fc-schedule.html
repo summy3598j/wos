@@ -78,6 +78,9 @@ input,select{outline:none;}
 .sc-row:first-child{border-top:none;background:#0d1b2a;color:#64748b;font-size:10px;}
 .sc-row.goal{background:#1a3a1a;}
 .sc-d{font-weight:700;}
+.sc-p{font-size:9px;font-weight:400;color:#64748b;}
+.sc-m{font-size:12px;font-weight:700;color:#93c5fd;}
+.sc-w{display:flex;gap:10px;padding:5px 8px;background:#1e3a5c;color:#93c5fd;font-size:11px;font-weight:700;border-top:1px solid #1e3a5c;}
 .sc-e{font-size:10px;color:#94a3b8;line-height:1.5;overflow-wrap:anywhere;min-width:0;}
 .sc-e b{color:#fbbf24;font-weight:700;}
 .sc-n{text-align:right;color:#f97316;font-weight:700;}
@@ -88,7 +91,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v2</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v3</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -133,8 +136,8 @@ input,select{outline:none;}
   <div class="help-box">
     <div class="help-ttl">📅 火晶取得スケジュール 使い方</div>
     <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
-    <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは次に火晶を受け取る日と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。一覧にないものは下の「＋」で追加できます。</p></div>
-    <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜始まりです。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
+    <div class="help-sec"><h3>② 入手源</h3><p>自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。イベントは次に火晶を受け取る日と周期を設定すると、終了日まで繰り返し計上します。日付や個数が未設定のものは計上されません。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡します。「今週」の表示がゲーム内と違う場合は選び直してください。火晶は週の最終日（日曜）にまとめて計上します。一覧にないものは下の「＋」で追加できます。</p></div>
+    <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
     <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1回0〜2個で確率が不明なため、平均1個を仮の値にしています。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
@@ -162,7 +165,7 @@ input,select{outline:none;}
 <script>
 // ============================================================
 // DATA
-// kind: daily=毎日 / weekly=毎週(dow 0=日) / event=date から every 週ごと(0=1回のみ)
+// kind: daily=毎日 / weekly=毎週(dow 0=日) / main=主要イベントの週の日曜 / event=date から every 週ごと(0=1回のみ)
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
@@ -173,9 +176,11 @@ const PRESET=[
   {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
   {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
+  {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,ref:'参考: 最大50個'},
+  {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ref:'参考: 最大65個'},
+  {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0,ref:'個数は未確認'},
+  {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,ref:'個数は未確認'},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,date:'',every:4,ref:'参考: 個人戦功報酬 最大50個'},
-  {id:'alliance',kind:'event',name:'🤝 同盟大作戦',on:false,amt:0,date:'',every:4,ref:'参考: 最大65個'},
-  {id:'state',kind:'event',name:'👑 最強王国',on:false,amt:0,date:'',every:4,ref:'参考: 最大50個。周期は要確認'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,date:'',every:0,ref:'参考: 最大54個。周期は要確認'},
   {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
@@ -184,7 +189,10 @@ const PRESET=[
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,date:'',every:0,ref:'個数・周期は未確認'},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,date:'',every:0,ref:'参考: 3個。周期は未確認'},
 ];
-const KINDS=[['daily','毎日'],['weekly','毎週'],['event','イベント']];
+const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
+// 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
+const MAIN=PRESET.filter(p=>p.kind==='main');
+const ROT_DEF={base:'2026-11-23',idx:3,set:false};
 const DOW=['日','月','火','水','木','金','土'];
 const MAX_DAYS=1096;
 
@@ -195,6 +203,7 @@ const toDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;
 const toStr=d=>new Date(d*864e5).toISOString().slice(0,10);
 const today=()=>Math.floor(Date.now()/864e5);
 const dowOf=d=>new Date(d*864e5).getUTCDay();
+const monOf=d=>d-(dowOf(d)+6)%7;
 const md=d=>{const x=new Date(d*864e5);return `${x.getUTCMonth()+1}/${x.getUTCDate()}`;};
 const ymd=d=>`${new Date(d*864e5).getUTCFullYear()}/${md(d)}（${DOW[dowOf(d)]}）`;
 
@@ -205,7 +214,7 @@ const IS_BETA=location.pathname.includes('/beta/');
 const LS_KEY=IS_BETA?'beta_fcs1':'fcs1';
 if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
 
-const defState=()=>({start:toStr(today()),end:toStr(today()+89),own:0,goal:0,tab:'src',gran:'week',src:PRESET.map(p=>({...p}))});
+const defState=()=>({start:toStr(today()),end:toStr(today()+89),own:0,goal:0,tab:'src',gran:'week',rot:{...ROT_DEF},src:PRESET.map(p=>({...p}))});
 let S=defState();
 const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -226,6 +235,7 @@ function applyLoaded(d){
   s.own=num(d.own);s.goal=num(d.goal);
   s.tab=d.tab==='sch'?'sch':'src';
   if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
+  if(d.rot&&d.rot.set&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx,set:true};
   const src=d.src.filter(x=>x&&typeof x==='object');
   const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
   if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
@@ -249,6 +259,7 @@ function onPlan(){
 function setToday(){S.start=toStr(today());$('p-start').value=S.start;save();renderCalc();}
 function setTab(t){S.tab=t;save();render();}
 function setGran(g){S.gran=g;save();renderCalc();}
+function setRot(i){S.rot={base:toStr(monOf(today())),idx:i,set:true};save();render();}
 function toggleSrc(id,el){S.src.find(s=>s.id===id).on=el.checked;save();render();}
 function onSrc(id,k,el){
   const s=S.src.find(x=>x.id===id);
@@ -273,9 +284,11 @@ function delSrc(id){
 // ============================================================
 const gain=s=>(s.n===undefined?1:s.n)*s.amt;
 const gainOn=(s,d)=>gain(s)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
+const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
 function occurs(s,d){
   if(s.kind==='daily') return true;
   if(s.kind==='weekly') return dowOf(d)===s.dow;
+  if(s.kind==='main') return dowOf(d)===0&&mainOf(d).id===s.id;
   const b=toDay(s.date);
   if(b===null||d<b) return false;
   return s.every>0?(d-b)%(s.every*7)===0:d===b;
@@ -326,8 +339,12 @@ function srcCard(s){
     ${s.on?`<div class="s-body"><div class="s-row">${row}</div>${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
   </div>`;
 }
+function rotSel(){
+  const m=monOf(today()),cur=mainOf(m).id;
+  return `<div class="s-row" style="padding:0 2px 6px;"><span>今週 ${md(m)}〜${md(m+6)}</span>${sel(MAIN.findIndex(x=>x.id===cur),MAIN.map((x,i)=>[i,x.name]),'setRot(+this.value)')}${S.rot.set?'':'<span class="ng">推定。違う場合は選び直してください</span>'}</div>`;
+}
 function render(){
-  $('groups').innerHTML=KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${S.src.filter(s=>s.kind===k).map(srcCard).join('')}</div>`).join('');
+  $('groups').innerHTML=KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${k==='main'?rotSel():''}${S.src.filter(s=>s.kind===k).map(srcCard).join('')}</div>`).join('');
   ['src','sch'].forEach(t=>{$('tab-'+t).style.display=S.tab===t?'':'none';$('m-'+t).className='mode-btn'+(S.tab===t?' on':'');});
   renderCalc();
 }
@@ -362,20 +379,24 @@ function renderSched(R){
   if(R.total<=0){$('sched').innerHTML='<div class="empty">計上できる入手源がありません。「入手源」タブで個数と日付を設定してください。</div>';return;}
   const rows=[];let cur=null,key=null;
   R.days.forEach(g=>{
-    const k=S.gran==='day'?g.d:S.gran==='week'?g.d-(dowOf(g.d)+6)%7:toStr(g.d).slice(0,7);
+    const k=S.gran==='day'?g.d:S.gran==='week'?monOf(g.d):toStr(g.d).slice(0,7);
     if(k!==key){key=k;cur={from:g.d,to:g.d,sum:0,daily:0,ev:[]};rows.push(cur);}
     cur.to=g.d;cur.sum+=g.sum;
     g.items.forEach(({s,v})=>{if(s.kind==='daily')cur.daily+=v;else cur.ev.push({d:g.d,s,v});});
   });
-  let c=S.own;
+  let c=S.own,wk=null;
+  const wkLab=m=>`${md(m)}〜${md(m+6)}`;
   $('sched').innerHTML=`<div class="sc"><div class="sc-row"><span>${{day:'日付',week:'週',month:'月'}[S.gran]}</span><span>内訳</span><span style="text-align:right;">取得</span><span style="text-align:right;">累計</span></div>`+rows.map(r=>{
     c+=r.sum;
     const goal=R.reach!==null&&R.reach>=r.from&&R.reach<=r.to;
-    const lab=S.gran==='day'?`${md(r.from)}（${DOW[dowOf(r.from)]}）`:S.gran==='month'?toStr(r.from).slice(0,7).replace('-','/'):r.from===r.to?md(r.from):`${md(r.from)}〜${md(r.to)}`;
+    const lab=S.gran==='day'?`${md(r.from)}（${DOW[dowOf(r.from)]}）`:S.gran==='month'?toStr(r.from).slice(0,7).replace('-','/'):wkLab(monOf(r.from))+(r.to-r.from<6?`<div class="sc-p">${r.from===r.to?md(r.from):`${md(r.from)}〜${md(r.to)}`}分のみ計上</div>`:'');
+    const m=monOf(r.from);let sep='';
+    if(S.gran==='day'&&m!==wk){wk=m;sep=`<div class="sc-w"><span>${wkLab(m)}</span><span>${mainOf(m).name}</span></div>`;}
     const ev=r.ev.map(e=>`<b>${S.gran==='day'?'':md(e.d)+' '}${esc(e.s.name)} ${fmtN(e.v)}</b>`);
     if(r.daily>0) ev.unshift(`毎日分 ${fmtN(r.daily)}`);
+    if(S.gran==='week') ev.unshift(`<span class="sc-m">${mainOf(m).name}</span>`);
     if(goal) ev.push(`<span class="ok">🎯 ${md(R.reach)} 目標到達</span>`);
-    return `<div class="sc-row${goal?' goal':''}"><span class="sc-d">${lab}</span><span class="sc-e">${ev.join('<br>')}</span><span class="sc-n">+${fmtN(r.sum)}</span><span class="sc-t">${fmtN(c)}</span></div>`;
+    return sep+`<div class="sc-row${goal?' goal':''}"><span class="sc-d">${lab}</span><span class="sc-e">${ev.join('<br>')}</span><span class="sc-n">+${fmtN(r.sum)}</span><span class="sc-t">${fmtN(c)}</span></div>`;
   }).join('')+'</div>';
 }
 
