@@ -25,7 +25,7 @@ wos/
 ├── alliance-roster.html       # 同盟名簿ビューア（.xlsx/.csv を読み込み、並べ替え・列の表示切替・絞り込み・集計。xlsx は外部ライブラリなしで解析）
 ├── war-academy.html           # 戦争学園計算（研究: 盾兵10項目 ／ 建物: 火晶強化。火晶計算ツールと同じ式。データは公式Wiki）
 ├── fc-schedule.html          # 火晶取得スケジュール（入手源ごとの個数・周期から取得数・累計・目標到達日を計算。個数の初期値は攻略サイトの値で公式値ではない）
-├── fc-plan.html              # 火晶・精錬火晶プラン（fc-schedule.html のコピーに、精錬火晶のスーパー精製とFC6〜8建築の週別計画を統合。入手源の計算部分は fc-schedule.html と同じなので、片方を直したらもう片方にも反映する）
+├── fc-plan.html              # 火晶・精錬火晶プラン（fc-schedule.html のコピーに、精錬火晶のスーパー精製とFC6〜8建築の日別計画を統合。入手源の計算部分は fc-schedule.html と同じなので、片方を直したらもう片方にも反映する）
 ├── beta/sw.js                 # 確認版（gh-pages の beta/）用：旧SWの登録解除のみ
 ├── src/                       # hero-gear-calc.html のロジックの TypeScript 版 + テスト（Jest）
 │   ├── calc/heroGearBuffs.ts
