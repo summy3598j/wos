@@ -80,6 +80,9 @@ input,select{outline:none;}
 .rot{margin:8px 8px 0;padding:7px 8px;background:#112233;border:1px solid #1e4d7a;border-radius:9px;}
 .pt{display:flex;align-items:center;gap:5px;}
 .pt span{white-space:nowrap;}
+.ck{display:flex;align-items:center;gap:4px;margin-right:6px;padding:3px 0;color:#e2e8f0;white-space:nowrap;}
+.ck input{accent-color:#3b82f6;width:17px;height:17px;}
+.ck b{color:#f97316;}
 .nx{color:#60a5fa;font-size:10px;}
 .s-ref{font-size:10px;color:#64748b;line-height:1.5;margin-top:4px;}
 .add{display:flex;gap:6px;padding:4px 8px 0;}
@@ -106,7 +109,7 @@ input,select{outline:none;}
 
 <div id="page-main">
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v21</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v22</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="openCfg()" aria-label="設定">⚙️</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
@@ -204,7 +207,7 @@ input,select{outline:none;}
 // at=主要イベント w の週の dow 曜日が最終日(計上日)、fixed=date と every を変更不可にする
 // parts=内訳。個数は pv[k]、st(段階ごとの報酬)があるときは pv[k]=到達段階で、そこまでの合計
 // auto=回数をサーバー日数から決める（n は使わない）
-// ch=チャプターごとの個数、sel=クリアするチャプターの番号(0始まり)。ch があるときは amt を使わない
+// ch=選択肢ごとの個数(chl があればその名前のチェックボックス、なければチャプター番号)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
@@ -220,7 +223,7 @@ const PRESET=[
   {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0},
   {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,parts:[{k:'rew',l:'イベント報酬'},{k:'stg',l:'バルド宝箱',st:[20,0,30]}],pv:{rew:0,stg:0}},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},ref:'参考: 3個'},
-  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5}},
+  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5},ch:[80,50,350],chl:['1日','2日','最終'],sel:[]},
   {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,at:{w:['state'],dow:0,len:1},parts:[{k:'mis',l:'リーグミッション'},{k:'shop',l:'リーグショップ'}],pv:{mis:0,shop:0}},
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,at:{w:['alliance'],dow:6,len:2}},
   {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},ch:[6,8,16,20,48,72,72,72,72,72],sel:[],ref:'公式Wikiのチャプター報酬（途中で失敗すると0個）'},
@@ -257,9 +260,9 @@ if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-s
 
 const LS_DEF=LS_KEY+'_def';
 const cp=o=>JSON.parse(JSON.stringify(o));
-const factory=()=>({days:90,rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
+const factory=()=>({v:2,days:84,rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
 let D=factory(); // 初期値（設定ページで変更）
-const defState=()=>({start:toStr(today()),end:toStr(today()+D.days-1),own:0,goal:0,tab:'src',gran:'week',rot:{...D.rot},sv0:D.sv0,kd:D.kd,src:cp(D.src)});
+const defState=()=>({v:2,start:toStr(today()),end:toStr(today()+D.days-1),own:0,goal:0,tab:'src',gran:'week',rot:{...D.rot},sv0:D.sv0,kd:D.kd,src:cp(D.src)});
 let S=defState();
 const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -282,6 +285,7 @@ function applyLoaded(d){
   const s=defState();
   if(toDay(d.start)!==null) s.start=d.start;
   if(toDay(d.end)!==null) s.end=d.end;
+  if(!d.v&&toDay(s.end)-toDay(s.start)===89) s.end=toStr(toDay(s.start)+83); // 旧初期値の90日
   s.own=num(d.own);s.goal=num(d.goal);
   s.tab=d.tab==='sch'?'sch':'src';
   if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
@@ -302,7 +306,8 @@ function readCommon(s,d,base){
 }
 function applyDef(d){
   const s=factory();
-  s.days=Math.min(MAX_DAYS,Math.max(1,Math.round(num(d.days))||90));
+  s.days=Math.min(MAX_DAYS,Math.max(1,Math.round(num(d.days))||84));
+  if(!d.v&&s.days===90) s.days=84;
   readCommon(s,d,PRESET);
   D=s;
 }
@@ -349,14 +354,14 @@ function onSrc(id,k,el,t){
 }
 function onPart(id,k,el,t){upd(id,t,['pv'],s=>{s.pv[k]=num(el.value);});commit(t);renderCalc();}
 function setDays(el){
-  D.days=Math.min(MAX_DAYS,Math.max(1,Math.round(num(el.value))||90));el.value=D.days;
+  D.days=Math.min(MAX_DAYS,Math.max(1,Math.round(num(el.value))||84));el.value=D.days;
   const a=toDay(S.start);
   if(a!==null){S.end=toStr(a+D.days-1);syncInputs();}
   commit(1);renderCalc();
 }
 function defFromNow(){
   if(!confirm('入手源タブの今の内容を初期値にしますか？')) return;
-  D={days:D.days,rot:{...S.rot},sv0:S.sv0,kd:S.kd,src:cp(S.src)};saveDef();render();
+  D={v:2,days:D.days,rot:{...S.rot},sv0:S.sv0,kd:S.kd,src:cp(S.src)};saveDef();render();
 }
 function defReset(){
   if(!confirm('設定ページの初期値を、変更前の値に戻しますか？\n（今の入力はそのまま残ります）')) return;
@@ -445,6 +450,7 @@ function srcCard(s,t=0){
   if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this,${t})`);
   const pin=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s.pv[k]||''}" placeholder="0" oninput="onPart('${s.id}','${k}',this,${t})">`;
   if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${i+1}段階まで（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this,${t})`):pin(p.k,1)+'<span>個</span>'}</span>`).join('');
+  else if(s.chl) row+=s.ch.map((v,i)=>`<label class="ck"><input type="checkbox"${s.sel.includes(i)?' checked':''} onchange="toggleCh('${s.id}',${i},${t})">${s.chl[i]} <b>${v}</b>個</label>`).join('');
   else if(s.ch) row+=`<span>1回 <b style="color:#f97316;">${fmtN(gain(s))}</b> 個</span><div class="chs"><span>クリアするチャプター</span>${s.ch.map((v,i)=>`<button class="${s.sel.includes(i)?'on':''}" onclick="toggleCh('${s.id}',${i},${t})"><b>${i+1}</b>${v}個</button>`).join('')}</div>`;
   else if(s.auto!==undefined){
     const next=[...LAB_STEPS].reverse().find(x=>sv0+x[0]>today());
