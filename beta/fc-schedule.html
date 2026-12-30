@@ -91,7 +91,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v3</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v4</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -192,7 +192,7 @@ const PRESET=[
 const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
 // 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
 const MAIN=PRESET.filter(p=>p.kind==='main');
-const ROT_DEF={base:'2026-11-23',idx:3,set:false};
+const ROT_DEF={base:'2026-12-28',idx:0};
 const DOW=['日','月','火','水','木','金','土'];
 const MAX_DAYS=1096;
 
@@ -235,7 +235,7 @@ function applyLoaded(d){
   s.own=num(d.own);s.goal=num(d.goal);
   s.tab=d.tab==='sch'?'sch':'src';
   if(['day','week','month'].includes(d.gran)) s.gran=d.gran;
-  if(d.rot&&d.rot.set&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx,set:true};
+  if(d.rot&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx};
   const src=d.src.filter(x=>x&&typeof x==='object');
   const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
   if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
@@ -259,7 +259,7 @@ function onPlan(){
 function setToday(){S.start=toStr(today());$('p-start').value=S.start;save();renderCalc();}
 function setTab(t){S.tab=t;save();render();}
 function setGran(g){S.gran=g;save();renderCalc();}
-function setRot(i){S.rot={base:toStr(monOf(today())),idx:i,set:true};save();render();}
+function setRot(i){S.rot={base:toStr(monOf(today())),idx:i};save();render();}
 function toggleSrc(id,el){S.src.find(s=>s.id===id).on=el.checked;save();render();}
 function onSrc(id,k,el){
   const s=S.src.find(x=>x.id===id);
@@ -341,7 +341,7 @@ function srcCard(s){
 }
 function rotSel(){
   const m=monOf(today()),cur=mainOf(m).id;
-  return `<div class="s-row" style="padding:0 2px 6px;"><span>今週 ${md(m)}〜${md(m+6)}</span>${sel(MAIN.findIndex(x=>x.id===cur),MAIN.map((x,i)=>[i,x.name]),'setRot(+this.value)')}${S.rot.set?'':'<span class="ng">推定。違う場合は選び直してください</span>'}</div>`;
+  return `<div class="s-row" style="padding:0 2px 6px;"><span>今週 ${md(m)}〜${md(m+6)}</span>${sel(MAIN.findIndex(x=>x.id===cur),MAIN.map((x,i)=>[i,x.name]),'setRot(+this.value)')}</div>`;
 }
 function render(){
   $('groups').innerHTML=KINDS.map(([k,l])=>`<div class="grp"><div class="grp-ttl">${l}<span id="gsum-${k}"></span></div>${k==='main'?rotSel():''}${S.src.filter(s=>s.kind===k).map(srcCard).join('')}</div>`).join('');
