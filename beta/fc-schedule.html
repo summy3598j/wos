@@ -120,7 +120,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v30</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v31</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -219,8 +219,8 @@ const PRESET=[
   {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
   {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ（最大100）',max:100}],pv:{pre:5,shop:0}},
-  {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ref:'参考: 最大65個'},
-  {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0},
+  {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ck:['pt'],o:{win:0,star:0,place:5},ref:'個数は攻略サイトの表の値。もらえない報酬はチェックを外す'},
+  {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0,ck:['mon','fri'],o:{place:11},ref:'個数は攻略サイトの参考値で、開催回数によって増えるとされています。違う場合はチェックを外して「その他」に入力'},
   {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,parts:[{k:'stg',l:'バルド宝箱',st:[20,0,30]}],pv:{stg:0}},
   {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},ref:'参考: 3個'},
   {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5},ch:[80,50,350],chl:['1日','2日','最終'],sel:[]},
@@ -233,6 +233,24 @@ const PRESET=[
     tbl:[['勇者試練',[0,0,0,45,54]],['エピック試練',[56,58,60,63,65]],['伝説試練',[67,69,71,73]]],ref:'達成報酬の最大値（攻略サイトの表のLv.50。現在はLv.25で到達する前提）。伝説試練のHELLは個数の情報がないため手入力'},
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ref:'開催週が未確認のため、受取日を入力'},
 ];
+// 報酬ごとにチェックで有効・無効を選ぶ入手源。sel=条件の選択肢、items=[キー, 名前, 個数(選択した条件), 項目専用の選択肢]
+// s.ck=有効な項目、s.o=選択中の番号。amt は「その他」として加算
+const RK=['1位','2位','3〜5位','6〜10位','11〜20位','21〜50位'];
+const AL_STAR=[[10,15,20,25],[5,10,15,20]]; // [勝敗][スターレベル]
+const AL_RANK=[ // [勝敗][スターレベル][順位]
+  [[40,30,25,20,15,10],[50,40,30,25,20,15],[60,50,40,30,25,20],[70,60,50,40,30,25]],
+  [[30,25,20,15,10,5],[40,30,25,20,15,10],[50,40,30,25,20,15],[60,50,40,30,25,20]]];
+const KOI_RANK=[100,80,60,50,36,24,12,8,8,6,5,5];
+const OPT={
+  alliance:{sel:{win:['勝利','敗北・引き分け'],star:['スターレベル1〜2','スターレベル3〜5','スターレベル6〜9','スターレベル10以上']},items:[
+    ['pt','月曜 個人ポイント12.5万',()=>15],
+    ['star','スターレベル報酬',o=>AL_STAR[o.win][o.star]],
+    ['rank','同盟内ランキング',o=>AL_RANK[o.win][o.star][o.place],{place:RK}]]},
+  koi:{sel:{},items:[
+    ['mon','月曜 25万pt',()=>18],
+    ['fri','金曜 28.9万pt',()=>18],
+    ['rank','全王国ランキング',o=>KOI_RANK[o.place],{place:['1位','2位','3位','4〜5位','6〜10位','11〜20位','21〜50位','51〜100位','101〜150位','151〜300位','301〜500位','501〜1000位']}]]},
+};
 const DIFF=['EASY','NORMAL','HARD','NIGHTMARE','HELL'];
 const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
 // 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
@@ -278,6 +296,11 @@ function readSrc(p,d){
   if(p.base){s.ag=AGNES.includes(d.ag)?d.ag:p.ag;if(d.ag===undefined)s.amt=p.amt;}
   if(p.auto!==undefined) s.auto=d.auto===undefined?p.auto:!!d.auto;
   if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
+  if(OPT[p.id]){
+    const c=OPT[p.id],ls=Object.assign({},c.sel,...c.items.map(x=>x[3]));
+    s.ck=Array.isArray(d.ck)?c.items.map(x=>x[0]).filter(k=>d.ck.includes(k)):s.amt?[]:[...p.ck]; // 個数だけの旧データは「その他」のまま
+    s.o=Object.fromEntries(Object.keys(p.o).map(k=>[k,Math.min(ls[k].length-1,Math.round(num(d.o?.[k]??p.o[k])))]));
+  }
   if(p.tbl){
     if(d.tr===undefined){ // 個数だけの旧データは同じ個数の難易度に置き換える
       s.tr=s.amt?p.tbl.findIndex(x=>x[1].includes(s.amt)):p.tr;
@@ -348,6 +371,8 @@ function setTrial(id,v){
   else s.df=Math.min(s.tbl[v][1].length-1,s.df);
   s.tr=v;save();render();
 }
+function toggleOpt(id,k){const s=byId(id);s.ck=s.ck.includes(k)?s.ck.filter(x=>x!==k):[...s.ck,k];save();render();}
+function setOpt(id,k,v){byId(id).o[k]=v;save();render();}
 function toggleSrc(id,el){byId(id).on=el.checked;save();render();}
 function toggleCh(id,i){const s=byId(id);s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);save();render();}
 function onSrc(id,k,el){byId(id)[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);save();renderCalc();}
@@ -376,7 +401,8 @@ const labN=d=>(LAB_STEPS.find(x=>d-S.sv0>=x[0])||[0,0])[1];
 const cnt=(s,d)=>s.base?s.base+s.ag:s.n===undefined?1:s.auto?labN(d):s.n;
 const stSum=(p,n)=>p.st.slice(0,n).reduce((a,b)=>a+b,0);
 const partV=(s,p)=>p.st?stSum(p,s.pv[p.k]):s.pv[p.k];
-const gain=(s,d=today())=>s.tbl&&s.tr>=0?s.tbl[s.tr][1][s.df]:s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):s.parts?s.parts.reduce((t,p)=>t+partV(s,p),0):cnt(s,d)*s.amt/(s.per||1);
+const optSum=s=>OPT[s.id].items.reduce((t,x)=>t+(s.ck.includes(x[0])?x[2](s.o):0),0);
+const gain=(s,d=today())=>OPT[s.id]?optSum(s)+s.amt:s.tbl&&s.tr>=0?s.tbl[s.tr][1][s.df]:s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):s.parts?s.parts.reduce((t,p)=>t+partV(s,p),0):cnt(s,d)*s.amt/(s.per||1);
 const gainOn=(s,d)=>gain(s,d)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
 const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
 function occurs(s,d){
@@ -440,6 +466,11 @@ function srcCard(s){
   const pin=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s.pv[k]||''}" placeholder="0" oninput="onPart('${s.id}','${k}',this)">`;
   if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${i+1}${p.n||'段階'}まで（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this)`):pin(p.k,1)+'<span>個</span>'}</span>`).join('');
   else if(s.ch) row+=s.ch.map((v,i)=>`<label class="ck"><input type="checkbox"${s.sel.includes(i)?' checked':''} onchange="toggleCh('${s.id}',${i})">${s.chl[i]} <b>${v}</b>個</label>`).join('');
+  else if(OPT[s.id]){
+    const osel=m=>Object.entries(m||{}).map(([k,v])=>sel(s.o[k],v.map((x,i)=>[i,x]),`setOpt('${s.id}','${k}',+this.value)`)).join('');
+    row+=osel(OPT[s.id].sel)+OPT[s.id].items.map(([k,l,f,m])=>`<span class="pt"><label class="ck"><input type="checkbox"${s.ck.includes(k)?' checked':''} onchange="toggleOpt('${s.id}','${k}')">${l} <b>${f(s.o)}</b>個</label>${s.ck.includes(k)?osel(m):''}</span>`).join('')
+      +`<span class="pt"><span>その他</span>${inp('amt',1)}<span>個</span></span>`;
+  }
   else if(s.tbl) row+=sel(s.tr,[...s.tbl.map((x,i)=>[i,x[0]]),[-1,'手入力']],`setTrial('${s.id}',+this.value)`)
     +(s.tr<0?inp('amt',1)+'<span>個</span>':sel(s.df,s.tbl[s.tr][1].map((v,i)=>[i,`${DIFF[i]}（${v}個）`]),`onSrc('${s.id}','df',this)`));
   else if(s.base) row+=`<span>1日${s.base}件 ＋ アグネス</span>${sel(s.ag,AGNES.map((v,i)=>[v,i?`Lv${i} +${v}件`:'なし']),`onSrc('${s.id}','ag',this)`)}<span>${s.per}件で平均</span>${inp('amt',0.1)}<span>個</span>`;
