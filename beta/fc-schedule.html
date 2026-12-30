@@ -96,7 +96,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v13</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v14</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -188,7 +188,7 @@ const PRESET=[
   {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,ref:'個数は未確認'},
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,date:'2026-12-26',every:4,ref:'同盟総動員の週の土曜。参考: 個人戦功報酬 最大50個'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,date:'2026-12-28',every:3,len:3,ref:'参考: 最大54個。土〜月の3日間、最終日に計上'},
-  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,date:'2027-01-03',every:4,ref:'4週ごと。開催週の日曜に計上。個数は未確認'},
+  {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,date:'2027-01-01',every:4,len:5,ref:'最強王国の週の月〜金（購入は任意のタイミング）、金曜に計上。個数は未確認'},
   {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ref:'4週ごと。直近か次回の開催日を入力。個数は未確認'},
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,date:'2027-01-09',every:4,len:2,ref:'同盟大作戦の週の金〜土、最終日に計上。個数は未確認'},
   {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,date:'2027-01-03',every:4,ref:'最強王国の週。開催週の日曜に計上。個数は未確認'},
@@ -247,6 +247,8 @@ function applyLoaded(d){
   const src=d.src.filter(x=>x&&typeof x==='object');
   const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
   if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
+  const vault=src.find(x=>x.id==='vault');
+  if(vault&&vault.date==='2027-01-03') vault.date='2027-01-01'; // v13までの仮の初期値
   s.src=PRESET.map(p=>{const x=src.find(y=>y.id===p.id);return x?readSrc(p,x):{...p};});
   src.filter(x=>x.custom&&KINDS.some(k=>k[0]===x.kind)).forEach((x,i)=>{
     s.src.push(readSrc({id:'c'+i,custom:true,kind:x.kind,name:String(x.name||'追加分').slice(0,30)},x));
