@@ -167,7 +167,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v9</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v10</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -263,6 +263,7 @@ button.pl-k{width:100%;font-family:inherit;}
 // auto=回数をサーバー日数から決める（n は使わない）
 // ch=選択肢ごとの個数、chl=その名前(チェックボックス)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
 // tbl=[試練名, 難易度(DIFF)順の最大報酬]、tr/df=選んだ試練と難易度。tr=-1 は手入力で amt を使う
+// max=amt の上限
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
@@ -273,6 +274,7 @@ const PRESET=[
   {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
   {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
+  {id:'wish',kind:'weekly',name:'🌠 願いショップ',on:false,amt:10,max:10,dow:1,ref:'週1回更新、1週に最大10個'},
   {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ（最大100）',max:100}],pv:{pre:5,shop:0}},
   {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ck:['pt'],o:{win:0,star:0,place:5},ref:'個数は攻略サイトの表の値。もらえない報酬はチェックを外す'},
   {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0,ck:['mon','fri'],o:{place:11},ref:'個数は攻略サイトの参考値で、開催回数によって増えるとされています。違う場合はチェックを外して「その他」に入力'},
@@ -364,7 +366,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 function readSrc(p,d){
-  const s={...p,on:!!d.on,amt:num(d.amt)};
+  const s={...p,on:!!d.on,amt:num(d.amt,p.max)};
   if(p.n!==undefined) s.n=Math.round(num(d.n,99));
   if(p.base){s.ag=AGNES.includes(d.ag)?d.ag:p.ag;if(d.ag===undefined||d.per!==p.per)s.amt=p.amt;}
   if(p.auto!==undefined) s.auto=d.auto===undefined?p.auto:!!d.auto;
@@ -460,7 +462,10 @@ const openS=new Set(); // 詳細を開いている入手源（保存しない）
 function toggleOpen(id){openS.has(id)?openS.delete(id):openS.add(id);render();}
 function toggleSrc(id,el){byId(id).on=el.checked;if(el.checked)openS.add(id);save();render();}
 function toggleCh(id,i){const s=byId(id);s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);save();render();}
-function onSrc(id,k,el){byId(id)[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);save();renderCalc();}
+function onSrc(id,k,el){
+  const m=k==='amt'&&byId(id).max;if(m&&num(el.value)>m) el.value=m;
+  byId(id)[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);save();renderCalc();
+}
 function onPart(id,k,el){
   const s=byId(id),m=s.parts.find(x=>x.k===k).max;
   if(m&&num(el.value)>m) el.value=m;
