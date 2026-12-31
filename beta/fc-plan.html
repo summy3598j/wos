@@ -204,7 +204,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v24</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v25</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -273,7 +273,7 @@ button.pl-k{width:100%;font-family:inherit;}
     <div class="help-sec"><h3>④ 比率</h3><p>開始日から84日間（4週周期と3週周期のイベントが偏りなく入る長さ）の取得数を、入手源ごとの割合で円グラフに表示します。約5%以上の入手源を個別に色分けし、それ未満は「その他」にまとめます。</p></div>
     <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。アグネス・ガレス・ウィークリーカードの宝箱は期待値のまま計算）。灯台は1日24件（8件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、8件で平均5個を推定値としています（幅は1件0〜2個で計算）。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>建築時間、生肉・木材などの資材、火晶煤などの別アイテムは含みません。「入手源」「入手スケジュール」「比率」と画面上部の結果は、精製と建築で使う前の取得数です。</p></div>
-    <div class="help-sec"><h3>オフライン</h3><p>一度オンラインで開いておけば、電波がない場所でも使えます。つながるときは自動で最新版を表示します。</p></div>
+    <div class="help-sec"><h3>オフライン</h3><p>一度オンラインで開いておけば、電波がない場所でも使えます。新しい版が出たときは、つながる場所で1〜2回開き直すと切り替わります。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
   </div>
 </div>
@@ -1229,8 +1229,8 @@ function syncInputs(){
 // INIT
 // ============================================================
 S=defState();load();syncInputs();render();showRefine();
-// 確認版のオフライン対応（network-first）。本番に出すときは sw.js の APP_FILES に加えて sw.js を登録する
-if(IS_BETA&&'serviceWorker' in navigator) window.addEventListener('load',()=>{navigator.serviceWorker.register('./fc-plan-sw.js',{scope:'./fc-plan.html'}).catch(()=>{});});
+// オフライン対応。確認版は常に最新を出す network-first の専用SW、本番は全ツール共通の sw.js
+if('serviceWorker' in navigator) window.addEventListener('load',()=>{(IS_BETA?navigator.serviceWorker.register('./fc-plan-sw.js',{scope:'./fc-plan.html'}):navigator.serviceWorker.register('./sw.js',{scope:'./'})).catch(()=>{});});
 </script>
 </body>
 </html>

@@ -30,7 +30,7 @@ a.card:active{background:#16304d;}
 <body>
 
 <div class="hdr">
-  <h1>❄️ WOS ツール <span class="ver">v13</span><span id="beta-badge"></span></h1>
+  <h1>❄️ WOS ツール <span class="ver">v14</span><span id="beta-badge"></span></h1>
   <p>Whiteout Survival 攻略ツール集</p>
 </div>
 
@@ -40,7 +40,7 @@ a.card:active{background:#16304d;}
     <li>各ツールの画面右上にある「？」マークから使い方を確認できます。</li>
     <li>入力したデータは自動的に保存されます。</li>
     <li>スマホの共有メニューから「ホーム画面に追加」しておくと、アプリのようにすぐアクセスできて便利です。</li>
-    <li>このホームと5つのツール（領主装備・宝石／火晶建築資源／戦争学園／都市資源生産／治療資源）は、一度オンラインで開いておけばオフラインでも使えます。</li>
+    <li>このホームと6つのツール（領主装備・宝石／火晶建築資源／戦争学園／都市資源生産／治療資源／火晶・精錬火晶プラン）は、一度オンラインで開いておけばオフラインでも使えます。</li>
     <li>個人で作成したツールのため、データの正確性や動作は保証できません。</li>
     <li>明らかな不具合があれば、可能な範囲で対応します。</li>
   </ul>
@@ -87,6 +87,15 @@ a.card:active{background:#16304d;}
     </div>
     <div class="arr">›</div>
   </a>
+  <a class="card" href="fc-plan.html">
+    <div class="icon">🧪</div>
+    <div class="txt">
+      <div class="name">火晶・精錬火晶プラン<span class="ver">v25</span><span class="ver" style="color:#0d1b2a;background:#4ade80;border-radius:4px;padding:0 4px;font-weight:700;">お試し</span></div>
+      <div class="desc">火晶の入手スケジュールと、スーパー精製・FC6〜8建築の日別計画を作成</div>
+      <div class="desc" style="margin-top:6px;padding-top:6px;border-top:1px solid #1e3a5c;color:#94a3b8;line-height:1.6;">※計算結果は目安です。<br>※火晶が手に入るイベントを、すべては反映できていません。<br>※開示されていない確率もあり、体感による値も含まれます。</div>
+    </div>
+    <div class="arr">›</div>
+  </a>
 </div>
 
 <div class="ftr">summy3598j/wos</div>
@@ -95,7 +104,7 @@ a.card:active{background:#16304d;}
 // gh-pages の beta/ 配下（確認版）では SW を登録せず、確認版対応済みでないツールへのリンクは本番を開く
 if(location.pathname.includes("/beta/")){
   document.getElementById("beta-badge").outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
-  const BETA_READY=["fc-calculator.html","war-academy.html","resource-calc.html"];
+  const BETA_READY=["fc-calculator.html","war-academy.html","resource-calc.html","fc-plan.html"];
   document.querySelectorAll("a.card").forEach(a=>{if(!BETA_READY.includes(a.getAttribute("href")))a.setAttribute("href","../"+a.getAttribute("href"));});
 }
 </script>
