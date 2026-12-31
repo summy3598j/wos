@@ -1,6 +1,6 @@
-const CACHE='wos-v13';
-// オフライン対応の対象（ホームから辿れる5ツール＋ホーム自身）。他の独立ツールは対象外。
-const APP_FILES=['./','./index.html','./gear-gem-calculator.html','./fc-calculator.html','./resource-calc.html','./heal-calculator.html','./war-academy.html','./manifest.json','./sw.js'];
+const CACHE='wos-v14';
+// オフライン対応の対象（ホームから辿れる6ツール＋ホーム自身）。他の独立ツールは対象外。
+const APP_FILES=['./','./index.html','./gear-gem-calculator.html','./fc-calculator.html','./resource-calc.html','./heal-calculator.html','./war-academy.html','./fc-plan.html','./manifest.json','./sw.js'];
 const APP_URLS=new Set(APP_FILES.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener('install',e=>{
   // HTTPキャッシュを経由すると更新直後でも古いファイルがオフライン用キャッシュに入るため、必ずネットワークから取得する
@@ -13,7 +13,7 @@ self.addEventListener('activate',e=>{
 });
 self.addEventListener('fetch',e=>{
   // 対象外のページ（phase2/3、予定告知メーカー等）はキャッシュせずネットワークにそのまま任せる
-  if(!APP_URLS.has(e.request.url)) return;
+  if(!APP_URLS.has(e.request.url.split('#')[0])) return;
   e.respondWith(
     caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
       const clone=res.clone();

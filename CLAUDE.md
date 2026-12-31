@@ -8,10 +8,10 @@
 
 ```
 wos/
-├── index.html                 # ホーム（5ツールへのリンク一覧。旧 home.html）
+├── index.html                 # ホーム（6ツールへのリンク一覧。旧 home.html）
 ├── gear-gem-calculator.html   # 領主装備・宝石計算ツール（装備強化・宝石LvUP プランナー、PWA本体。旧 index.html）
 ├── manifest.json              # PWA manifest（gear-gem-calculator.html 用）
-├── sw.js                      # Service Worker（index.html＋5ツールのオフライン対応、cache-first）
+├── sw.js                      # Service Worker（index.html＋6ツールのオフライン対応、cache-first）
 ├── fc-calculator.html         # 火晶計算ツール
 ├── phase2.html                # スクショ解析 Phase 2（テンプレートマッチ）
 ├── phase3.html                # スクショ解析 Phase 3（アイコン照合＋ROIデジット認識）
@@ -39,7 +39,7 @@ wos/
 
 `index.html` は旧 `home.html` をリネームしたホーム（各ツールへのリンク一覧）で、`https://summy3598j.github.io/wos/`（末尾スラッシュのみ）でアクセスできる。装備・宝石計算ツール自体は別途 `gear-gem-calculator.html`（旧 `index.html`）に存在するので、ファイル名の使い回しに注意すること。
 
-`index.html`（ホーム）は領主装備・宝石／火晶建築資源／戦争学園／都市資源生産／治療資源の5ツールへのリンクを持つ（5ツールともオフライン対応）。それ以外のツール間はページ間リンクを持たない独立したページで、相互参照はなく、それぞれ直接 URL（例: `https://summy3598j.github.io/wos/fc-calculator.html`）でアクセスします。
+`index.html`（ホーム）は領主装備・宝石／火晶建築資源／戦争学園／都市資源生産／治療資源／火晶・精錬火晶プラン（お試し表示付き）の6ツールへのリンクを持つ（6ツールともオフライン対応）。それ以外のツール間はページ間リンクを持たない独立したページで、相互参照はなく、それぞれ直接 URL（例: `https://summy3598j.github.io/wos/fc-calculator.html`）でアクセスします。
 
 ## デプロイ
 
@@ -68,10 +68,10 @@ git diff --name-status origin/<開発ブランチ名> origin/gh-pages -- index.h
 4. 確認OKなら、同じファイルを `gh-pages` のルート（本番）に反映し、`sw.js` のキャッシュバージョンと各ページのバージョン表示を上げる
 
 - `beta/` のHTMLは開発ブランチのファイルのコピーで、開発ブランチには置かない。上の同期チェックの対象にも含めない。例外は `beta/sw.js` と `beta/fc-plan-sw.js` で、開発ブランチのファイルをそのまま `gh-pages` の `beta/` に反映する。
-- `beta/sw.js` は登録を解除するだけの Service Worker。以前の `beta/` は本番と同じ cache-first の SW を `beta/` スコープで登録していたため、スマホに古い確認版が残り続けていた。これを差し替えて解除させる（反映後、1回目の再読み込みで解除され、2回目から新しい確認版が表示される）。確認版のページ自体は SW を登録しない。例外は `fc-plan.html` で、`beta/fc-plan-sw.js` を `fc-plan.html` だけのスコープで登録する。network-first なのでオンラインなら常に最新の確認版が出る（本番に出すときは `sw.js` の `APP_FILES` に加え、本番では `sw.js` を登録する）。
+- `beta/sw.js` は登録を解除するだけの Service Worker。以前の `beta/` は本番と同じ cache-first の SW を `beta/` スコープで登録していたため、スマホに古い確認版が残り続けていた。これを差し替えて解除させる（反映後、1回目の再読み込みで解除され、2回目から新しい確認版が表示される）。確認版のページ自体は SW を登録しない。例外は `fc-plan.html` で、`beta/fc-plan-sw.js` を `fc-plan.html` だけのスコープで登録する。network-first なのでオンラインなら常に最新の確認版が出る（本番では他のツールと同じ `sw.js` を登録する）。
 - 確認版と本番は同一オリジンなので localStorage を共有する。確認版で本番データを壊さないよう、パスに `/beta/` を含むときは保存キーを分ける（`fc-calculator.html` では `IS_BETA` 判定で `fc3` → `beta_fc3`）。確認版はヘッダーに「確認版」バッジを表示する。本番データで確認したいときは 💾 バックアップを本番でコピーし確認版で復元する。
 - `beta/` のURLは本番 `sw.js` の `APP_URLS` に含まれないため、本番の SW にもキャッシュされない（ただし GitHub Pages のHTTPキャッシュで反映に数分かかることがある）。
-- 現時点で確認版対応済みなのは `fc-calculator.html`・`war-academy.html`（`wa1` → `beta_wa1`）・`resource-calc.html`（`wos_resource_calc_v2` → `beta_wos_resource_calc_v2`）・`alliance-roster.html`（`roster1` → `beta_roster1`）・`fc-plan.html`（`fcp1` → `beta_fcp1`）・`index.html`（保存データなし。SW登録スキップとバッジのみ）。`index.html` は `beta/` 配下では、`BETA_READY` に入っていないツールへのリンクを本番（`../`）に書き換える。確認版対応したツールは `BETA_READY` に追加すること。確認版のホームには、本番のホームに出していない `fc-plan.html` も「お試し」カードとして表示する（`index.html` のスクリプトが `beta/` 配下でだけ追加する。カードのバージョン表示は `fc-plan.html` のバージョンに合わせて上げる。本番に出すときは通常のカードに移す）。`gh-pages` の `beta/` に残っている他のページ（gear-gem-calculator / heal-calculator）は旧来のコピーで、保存キーが本番と共通。これらを `beta/` で確認する場合は、先に同じ対応（保存キー分離・SW登録スキップ・バッジ）を入れてからコピーすること。新しいページは最初からこの対応を入れる。
+- 現時点で確認版対応済みなのは `fc-calculator.html`・`war-academy.html`（`wa1` → `beta_wa1`）・`resource-calc.html`（`wos_resource_calc_v2` → `beta_wos_resource_calc_v2`）・`alliance-roster.html`（`roster1` → `beta_roster1`）・`fc-plan.html`（`fcp1` → `beta_fcp1`）・`index.html`（保存データなし。SW登録スキップとバッジのみ）。`index.html` は `beta/` 配下では、`BETA_READY` に入っていないツールへのリンクを本番（`../`）に書き換える。確認版対応したツールは `BETA_READY` に追加すること。ホームのカードのバージョン表示は、各ツールのバージョンに合わせて上げる。`gh-pages` の `beta/` に残っている他のページ（gear-gem-calculator / heal-calculator）は旧来のコピーで、保存キーが本番と共通。これらを `beta/` で確認する場合は、先に同じ対応（保存キー分離・SW登録スキップ・バッジ）を入れてからコピーすること。新しいページは最初からこの対応を入れる。
 
 ## ブランチ運用
 
@@ -179,12 +179,12 @@ The 6-piece attack bonus uses the **6th-lowest-ranked** (minimum) equipped part'
 
 ## PWA / Service Worker (offline support)
 
-`sw.js` is shared by the 6 pages that make up the installable app — `index.html` (home) and the 5 tools linked from it: `gear-gem-calculator.html`, `fc-calculator.html`, `war-academy.html`, `resource-calc.html`, `heal-calculator.html`. Each of those 6 pages registers it with `{scope:'./'}` (the `wos/` directory root) so that the bare root URL (`/`) is covered too — a single-file scope can't cover a directory-index request.
+`sw.js` is shared by the 7 pages that make up the installable app — `index.html` (home) and the 6 tools linked from it: `gear-gem-calculator.html`, `fc-calculator.html`, `war-academy.html`, `resource-calc.html`, `heal-calculator.html`, `fc-plan.html`. Each of those 7 pages registers it with `{scope:'./'}` (the `wos/` directory root) so that the bare root URL (`/`) is covered too — a single-file scope can't cover a directory-index request.
 
-Registering at the directory root would, by default, let the service worker intercept every page under `wos/`, including the independent tools (`phase2.html`, `phase3.html`, `event-scheduler.html`, `canyon-battle.html`, `hero-gear-calc.html`, `ocr-phase1.html`, `city-relocation.html`, `alliance-roster.html`, `fc-plan.html`) that were never meant to be part of this offline app. To prevent that, `sw.js`'s `fetch` handler checks the request URL against an explicit allowlist (`APP_URLS`, built from `APP_FILES`) and does nothing (`return` without calling `respondWith`) for anything not in it — those pages fall through to a normal, uncached network request. Only the 6 pages register the service worker at all.
+Registering at the directory root would, by default, let the service worker intercept every page under `wos/`, including the independent tools (`phase2.html`, `phase3.html`, `event-scheduler.html`, `canyon-battle.html`, `hero-gear-calc.html`, `ocr-phase1.html`, `city-relocation.html`, `alliance-roster.html`) that were never meant to be part of this offline app. To prevent that, `sw.js`'s `fetch` handler checks the request URL against an explicit allowlist (`APP_URLS`, built from `APP_FILES`) and does nothing (`return` without calling `respondWith`) for anything not in it — those pages fall through to a normal, uncached network request. Only the 7 pages register the service worker at all.
 
 `sw.js` implements a **cache-first** strategy for the allowlisted files:
-- On install: caches `APP_FILES` (`./`, `./index.html`, and the 5 tool pages, plus `./manifest.json`/`./sw.js`) under a versioned cache key, fetched with `cache:'reload'` so a stale HTTP-cached copy is never precached — precached in full on first visit to *any* of the 6 pages, so all 6 work offline even if the others were never individually visited
+- On install: caches `APP_FILES` (`./`, `./index.html`, and the 6 tool pages, plus `./manifest.json`/`./sw.js`) under a versioned cache key, fetched with `cache:'reload'` so a stale HTTP-cached copy is never precached — precached in full on first visit to *any* of the 7 pages, so all 7 work offline even if the others were never individually visited
 - On activate: deletes all caches whose key ≠ current version
 - On fetch: for allowlisted URLs, serves from cache; if miss, fetches from network and caches the response
 
