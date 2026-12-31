@@ -161,6 +161,8 @@ button.pl-k{width:100%;font-family:inherit;}
 .ct-r.pt-h{border:1px solid #1e3a5c;}
 .ct-r.cur{background:#1e3a5c;}
 .ct-r i{font-style:normal;color:#fbbf24;}
+.ct-s{grid-column:1/-1;font-size:10px;color:#94a3b8;}
+.ct-s b{color:#fbbf24;}
 .ct-x{grid-column:2/-1;}
 .ct-n{padding:5px 2px 0;}
 .pt-b{grid-column:1/-1;color:#4ade80;font-weight:700;}
@@ -180,7 +182,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v11</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v12</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -235,7 +237,7 @@ button.pl-k{width:100%;font-family:inherit;}
     <div class="help-sec"><h3>スーパー精製のルール</h3><p>週の上限は100回で、月曜にリセットします。毎日の最初の1回は火晶が半額です。週の累計20回ごとに消費と確率が変わります。週20回までは、毎日1回を守れば残りはどの曜日でも消費は同じです。週21回以上は、初日に（回数−6）回、残り6日は1回ずつが最も安くなります。開始日が週の途中のときは、1週目の半額を残り日数分だけで計算します。「スーパー精製の開始日」より前の週は精製0回で計算します。初期値の2027/1/4は見込みなので、実装日が決まったら直してください。</p></div>
     <div class="help-sec"><h3>実績の記録</h3><p>その日の作業が終わったら、今の火晶・精錬火晶・今週の精製回数・上げた建築を記録します。空欄は予定どおりとして扱います。記録すると開始日と手持ちが更新され、翌日からの計画を引き直します。まだ今日の分を受け取っていないときはチェックを外すと、今日からの計画になります。何日か空いても、記録した時点の数で引き直します。履歴では予定との差と、記録した時点の完了予定を確認できます。間違えたときは「最後の記録を取り消す」で戻せます。日付は日本時間9:00に切り替わります。</p></div>
     <div class="help-sec"><h3>段階ごとに分ける</h3><p>チェックを入れると、1つのFCを5段階に分け、火晶と精錬火晶が足りた段階から先に上げます。現在のFCは「FC5-2」（FC5から2段階進んだ状態）のように途中の段階も選べます。精錬火晶を早めに使うだけで、必要な合計は同じです。</p></div>
-    <div class="help-sec"><h3>精製回数の比較</h3><p>自動の回数と、週20回・週26回を並べます（手動のときはその回数も）。初期の定数では、21回目と27回目から精錬火晶1個あたりの火晶が上がるため、20回と26回が効率の区切りです。「自動」は完了の早さだけで選ぶので、少し遅れても火晶を節約したいときの判断に使ってください。</p></div>
+    <div class="help-sec"><h3>精製回数の比較</h3><p>自動の回数と、週20回・週26回を並べます（手動のときはその回数も）。「1段階上」は、今の計画より多い回数のうち、次に効率が変わる手前の回数（20・26・40・46・60・66・80・86・100回）です。「不足」は、その回数を火晶切れなしで続けて最も早い週に終えるために、今の手持ちにあと何個必要かを示します。初期の定数では、21回目と27回目から精錬火晶1個あたりの火晶が上がるため、20回と26回が効率の区切りです。「自動」は完了の早さだけで選ぶので、少し遅れても火晶を節約したいときの判断に使ってください。</p></div>
     <div class="help-sec"><h3>確率</h3><p>計画は期待値で計算するため、実際は前後します。「目標の精錬火晶に届く確率」は、計画の回数を完了週まで続けた場合の確率で、90%未満のときは「1週ずれる可能性あり」と表示します。火晶が足りず回数を減らした週は、減らした回数で計算します。</p></div>
     <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。日平均・週平均・月平均は、期間中の取得数を日数で割った値と、その7日分・30日分です。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
     <div class="help-sec"><h3>② 入手源</h3><p>見出しをタップすると詳細が開閉します。左のチェックは計算に入れるかどうかの切り替えで、チェックを入れると詳細も開きます。自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡し、「今週の主要イベント」を選ぶと固定イベントの日程が自動で決まります。火晶は、主要イベントは週の日曜、そのほかのイベントは開催の最終日にまとめて計上します。日付や個数が未設定のものは計上されません。一覧にないものは下の「＋」で追加できます。</p></div>
@@ -974,15 +976,29 @@ function planForm(){
 }
 const spentOf=R=>R.log.reduce((s,l)=>s+l.spent,0);
 const pullsOf=R=>R.log.map(l=>l.lim?l.pulls:l.cap);
-// 自動の回数・20回・26回・手動の回数の比較。20回と26回は、次の1回から精錬火晶1個あたりの火晶が上がる手前
+// 精錬火晶1個あたりの火晶が、次の1回から上がる手前の回数
+const N_STEP=[20,26,40,46,60,66,80,86,100];
+// 火晶が十分にあるときの完了週に間に合わせるのに、手持ちがあと何個必要か
+function shortOf(o,x){
+  const f=simulate({...o,n:x.n,stock:1e9});
+  if(!f.done) return null;
+  if(x.done&&x.weeks<=f.weeks) return {v:0,f};
+  let have=o.stock;for(let d=o.a;d<monOf(o.a)+f.weeks*7;d++) have+=o.income(d);
+  const all=o.queue.reduce((s,b)=>s+b.crystal,0)+spentOf(f),ok=v=>{const s=simulate({...o,n:x.n,stock:o.stock+v,maxWeeks:f.weeks});return s.done;};
+  let v=Math.max(0,Math.ceil(all-have-1e-6));
+  if(!ok(v)){let lo=v,hi=Math.ceil(all);while(hi-lo>1){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m;}v=hi;}
+  return {v,f};
+}
+// 自動の回数・20回・26回・手動の回数と、それより1段階多い回数の比較
 function cmpTable(o,best,R,t){
-  const ns=[...new Set([20,26,...(best?[best.n]:[]),R.n])].sort((a,b)=>a-b);
+  const up=N_STEP.find(n=>n>R.n);
+  const ns=[...new Set([20,26,...(best?[best.n]:[]),R.n,...(up?[up]:[])])].sort((a,b)=>a-b);
   return `<div class="grp"><div class="grp-ttl">精製回数の比較</div>
     <div class="ct-r pt-h"><span>週の回数</span><span>完了</span><span>精製に使う火晶</span><span>残り火晶</span><span>届く確率</span></div>${ns.map(n=>{
-      const x=n===R.n?R:n===best?.n?best:{n,...simulate({...o,n})},sp=spentOf(x),got=x.refined+t,late=best&&x.done?x.weeks-best.weeks:0;
-      const tag=[n===best?.n?'自動':'',!S.pl.auto&&n===R.n?'手動':''].filter(Boolean).join('・');
-      return `<div class="ct-r pt-r${n===R.n?' cur':''}" data-n="${n}"><span><b>${n}回</b>${tag?`<small>${tag}</small>`:''}</span>${x.done?`<span><b>${x.weeks}週目</b><small>${md(x.end)}${late?` <i>＋${late}週</i>`:''}</small></span><span><b>${fmtN(sp)}</b>${got>0&&sp?`<small>1個あたり ${(sp/got).toFixed(1)}</small>`:''}</span><span><b>${fmtN(x.crystal)}</b></span><span><b>${(probOf(pullsOf(x),t,o.used)*100).toFixed(1)}%</b></span>`:`<span class="ct-x">${MAX_WEEKS}週以内に完了しません</span>`}</div>`;}).join('')}
-    <div class="s-ref ct-n">「1個あたり」は精錬火晶1個に使う火晶（期待値）です。残り火晶は、それぞれの完了週の時点の数です。</div></div>`;
+      const x=n===R.n?R:n===best?.n?best:{n,...simulate({...o,n})},sp=spentOf(x),got=x.refined+t,late=best&&x.done?x.weeks-best.weeks:0,sh=shortOf(o,x);
+      const tag=[n===best?.n?'自動':'',!S.pl.auto&&n===R.n?'手動':'',n===up?'1段階上':''].filter(Boolean).join('・');
+      return `<div class="ct-r pt-r${n===R.n?' cur':''}" data-n="${n}"><span><b>${n}回</b>${tag?`<small>${tag}</small>`:''}</span>${x.done?`<span><b>${x.weeks}週目</b><small>${md(x.end)}${late?` <i>＋${late}週</i>`:''}</small></span><span><b>${fmtN(sp)}</b>${got>0&&sp?`<small>1個あたり ${(sp/got).toFixed(1)}</small>`:''}</span><span><b>${fmtN(x.crystal)}</b></span><span><b>${(probOf(pullsOf(x),t,o.used)*100).toFixed(1)}%</b></span>`:`<span class="ct-x">${MAX_WEEKS}週以内に完了しません</span>`}${sh?`<div class="ct-s">${sh.v?`火晶が <b>${fmtN(sh.v)}個</b> 不足（週あたり約${fmtN(sh.v/sh.f.weeks)}個）。足りれば${sh.f.weeks}週目（${md(sh.f.end)}）に完了`:'火晶の不足なし（精錬火晶が貯まりしだい完了）'}</div>`:''}</div>`;}).join('')}
+    <div class="s-ref ct-n">「1個あたり」は精錬火晶1個に使う火晶（期待値）です。残り火晶は、それぞれの完了週の時点の数です。「不足」は、その回数を火晶切れなしで続け、最も早い週に終えるために、今の手持ちにあと何個必要かです。</div></div>`;
 }
 function renderPlan(){
   planNow=null;$('plan').innerHTML=planForm();
