@@ -204,7 +204,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v21</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v22</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -402,7 +402,7 @@ const LS_KEY=IS_BETA?'beta_fcp1':'fcp1';
 if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
 
 const cp=o=>JSON.parse(JSON.stringify(o));
-const defState=()=>({v:3,start:toStr(today()),end:toStr(today()+83),own:1000,goal:0,tab:'plan',gran:'week',pl:defPlan(),rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
+const defState=()=>({v:3,start:toStr(today()),end:toStr(today()+83),own:0,goal:0,tab:'plan',gran:'week',pl:defPlan(),rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
 let S;
 const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
