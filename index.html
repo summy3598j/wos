@@ -98,7 +98,7 @@ if(location.pathname.includes("/beta/")){
   const BETA_READY=["fc-calculator.html","war-academy.html","resource-calc.html"];
   document.querySelectorAll("a.card").forEach(a=>{if(!BETA_READY.includes(a.getAttribute("href")))a.setAttribute("href","../"+a.getAttribute("href"));});
   // お試し中のツール。本番のホームには出さない
-  document.querySelector(".list").insertAdjacentHTML("beforeend",'<a class="card" href="fc-plan.html"><div class="icon">🧪</div><div class="txt"><div class="name">火晶・精錬火晶プラン<span class="ver" style="color:#0d1b2a;background:#4ade80;border-radius:4px;padding:0 4px;font-weight:700;">お試し</span></div><div class="desc">火晶の入手・スーパー精製・FC6〜8建築の計画を日別に作成（オフライン非対応）</div></div><div class="arr">›</div></a>');
+  document.querySelector(".list").insertAdjacentHTML("beforeend",'<a class="card" href="fc-plan.html"><div class="icon">🧪</div><div class="txt"><div class="name">火晶・精錬火晶プラン<span class="ver" style="color:#0d1b2a;background:#4ade80;border-radius:4px;padding:0 4px;font-weight:700;">お試し</span></div><div class="desc">火晶の入手・スーパー精製・FC6〜8建築の計画を日別に作成</div></div><div class="arr">›</div></a>');
 }
 </script>
 <script>if(!location.pathname.includes("/beta/")&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js",{scope:"./"});});}</script>
