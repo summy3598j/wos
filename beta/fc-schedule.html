@@ -124,7 +124,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v42</span><span id="beta-badge"></span></h1>
+  <h1>📅 火晶取得スケジュール <span style="font-size:9px;color:#64748b;font-weight:400;">v43</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -178,7 +178,7 @@ input,select{outline:none;}
     <div class="help-sec"><h3>合計の見方</h3><p>各入手源の右上に、1回分の合計（毎日のものは1日分、ウィークリーカードは1週分）と、期間中の合計を表示します。</p></div>
     <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
     <div class="help-sec"><h3>④ 比率</h3><p>開始日から84日間（4週周期と3週周期のイベントが偏りなく入る長さ）の取得数を、入手源ごとの割合で円グラフに表示します。約5%以上の入手源を個別に色分けし、それ未満は「その他」にまとめます。</p></div>
-    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1日24件（8件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、8件で平均5個を推定値としています（幅は1件0〜2個で計算）。</p></div>
+    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。アグネス・ガレス・ウィークリーカードの宝箱は期待値のまま計算）。灯台は1日24件（8件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、8件で平均5個を推定値としています（幅は1件0〜2個で計算）。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>精錬火晶と、建物の強化・スーパー精製などでの火晶の消費は含みません。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
   </div>
@@ -212,29 +212,30 @@ input,select{outline:none;}
 // auto=回数をサーバー日数から決める（n は使わない）
 // ch=選択肢ごとの個数、chl=その名前(チェックボックス)、sel=選んだ番号(0始まり)。ch があるときは amt を使わない
 // tbl=[試練名, 難易度(DIFF)順の最大報酬]、tr/df=選んだ試練と難易度。tr=-1 は手入力で amt を使う
-// max=amt の上限
+// max=入力の上限(n があれば n、なければ amt。parts は pv[k])、per(parts)=1回の個数、fx=amt を固定、box=毎日もらう宝箱の期待値
+// ex=交換(n 回×1回の個数)。lv=火晶Lvの選択(0=自動)。1回の個数と上限の回数は同じ値(FANG)
 // cds=選べる集計日の曜日(先頭=最終日)、cd=選んだ集計日。at.dow はこれに合わせる
 // 1回の個数がランダムなものは n(1日の回数)×amt(平均)、lo/hi=1回の最少・最多
 // ============================================================
 const PRESET=[
-  {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:20,ref:'参考: 270pt・325ptの宝箱で各10個'},
+  {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:10,ref:'270pt・325ptの宝箱で各5個'},
   {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,auto:true,n:5,amt:2.1,lo:1,hi:5,ref:'自動は攻略サイトの目安（約150日〜5回、約220日〜6回、約330日〜7回）。火晶Lv10解放後は8回を選択'},
   {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,base:24,ag:0,per:8,amt:5,lo:0,hi:2,ref:'1日24件（8件×3回）。平均は体感による推定で、公開値ではありません'},
-  {id:'agnes',kind:'daily',name:'🎁 アグネス宝箱',on:false,n:0,u:'箱',amt:0.3,ref:'1箱の期待値 0.3個。1日に開ける箱数を入力'},
-  {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
-  {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
+  {id:'agnes',kind:'daily',name:'🎁 アグネス宝箱',on:false,n:0,max:30,fx:true,amt:0.3,ref:'探求者の宝箱。1箱の期待値は、開示されている確率から計算した固定値。1日に開ける箱数を入力'},
+  {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,max:30,fx:true,amt:0.32,ref:'鉄枝宝箱。1箱の期待値は、開示されている確率から計算した固定値。1日に開ける箱数を入力'},
+  {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:4,box:7.18,bonus:16,dow:1,ref:'毎日4個＋火晶宝箱1個、購入時16個（課金）。毎週同じ曜日に購入する前提。火晶宝箱の期待値は、ゲーム内の確率（5個86.2%、10個8.5%、20個2.5%、40個1.6%、60個0.8%、100個0.4%）から計算'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
-  {id:'wish',kind:'weekly',name:'🌠 願いショップ',on:false,amt:10,max:10,dow:1,ref:'週1回更新、1週に最大10個'},
-  {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ（最大100）',max:100}],pv:{pre:5,shop:0}},
+  {id:'wish',kind:'weekly',name:'🌠 願いショップ',on:false,amt:0,max:10,dow:1,ref:'週1回更新。1週に購入する個数を入力'},
+  {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ',max:100}],pv:{pre:5,shop:0}},
   {id:'alliance',kind:'main',name:'🤝 同盟大作戦',on:false,amt:0,ck:['pt'],o:{win:0,star:0,place:5},ref:'個数は攻略サイトの表の値。もらえない報酬はチェックを外す'},
   {id:'koi',kind:'main',name:'❄️ 氷原の支配者',on:false,amt:0,ck:['mon','fri'],o:{place:11},ref:'個数は攻略サイトの参考値で、開催回数によって増えるとされています。違う場合はチェックを外して「その他」に入力'},
   {id:'mobil',kind:'main',name:'📣 同盟総動員',on:false,amt:0,parts:[{k:'stg',l:'バルド宝箱',st:[20,0,30]}],pv:{stg:0}},
   {id:'trade',kind:'event',name:'🚚 雪原行商',on:false,amt:0,at:{w:['alliance'],dow:6,len:6},ref:'同盟大作戦と同時開催。1週間にもらえる合計を入力'},
-  {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},old:3,ck:['ex'],o:{lv:0},ref:'攻略サイトの交換表の値。自動はサーバー約330日から49個。火晶Lv10解放後は選び直し。上限まで交換しない場合はチェックを外して「その他」に入力'},
+  {id:'fang',kind:'event',name:'🐺 烈火と牙',on:false,amt:0,at:{w:['state','koi'],dow:2,len:2},ex:true,lv:0,n:0,ref:'攻略サイトの交換表の値。交換する回数を入力。火晶Lv10解放後は選び直し'},
   {id:'vault',kind:'event',name:'🗝️ 謎の宝物庫',on:false,amt:0,at:{w:['state'],dow:5,len:5},ch:[80,50,350],chl:['1日','2日','最終'],sel:[]},
   {id:'league',kind:'event',name:'🎵 氷火戦歌リーグ',on:false,amt:0,at:{w:['state'],dow:0,len:1},pv:{gat:7,spd:7,buy:0},
     parts:[{k:'gat',l:'ミッション 資源採集',sl:['10M','20M','30M','40M','50M','60M','70M'],st:[2,2,2,2,2,2,2]},{k:'spd',l:'ミッション 加速消費',sl:['1,000分','2,000分','3,000分','4,000分','5,000分','6,000分','7,000分'],st:[2,2,2,2,2,2,2]},
-      {k:'buy',l:'リーグショップ',n:'回',st:Array(15).fill(6)}],ref:'ミッションは各段階2個。ショップは6個ずつ、15回まで'},
+      {k:'buy',l:'リーグショップ',max:15,per:6}],ref:'ミッションは各段階2個。ショップは購入する回数を入力'},
   {id:'mia',kind:'event',name:'🔮 ミアの占い屋',on:false,amt:0,at:{w:['alliance'],dow:6,len:2},ref:'課金額で変わるため、もらえる数を入力'},
   {id:'dream',kind:'event',name:'🐱 夢幻追憶（猫イベ）',on:false,amt:0,at:{w:['koi'],dow:5,len:3},parts:[{k:'stg',l:'到達',n:'チャプター',st:[6,8,16,20,48,72,72,72,72,72]}],pv:{stg:0},ref:'公式Wikiのチャプター報酬の合計'},
   {id:'brawl',kind:'event',name:'🥊 大乱闘フェスティバル',on:false,amt:0,at:{w:['koi'],dow:0,len:2},cds:[0,6],cd:0,pv:{win:6,item:3,pt:1},ref:'ゲーム内の報酬詳細の個数。対決は戦略ポイントが0でない回数',
@@ -263,9 +264,6 @@ const OPT={
     ['mon','月曜 25万pt',()=>18],
     ['fri','金曜 28.9万pt',()=>18],
     ['rank','全王国ランキング',o=>KOI_RANK[o.place],{place:['1位','2位','3位','4〜5位','6〜10位','11〜20位','21〜50位','51〜100位','101〜150位','151〜300位','301〜500位','501〜1000位']}]]},
-  // [自動, 火晶Lv8解放前, 火晶Lv8解放後, 火晶Lv10解放後]
-  fang:{sel:{},items:[
-    ['ex','火晶を上限まで交換',(o,d)=>[d-S.sv0>=330?49:36,36,49,64][o.lv],{lv:['自動','火晶Lv8解放前（6個×6回）','火晶Lv8解放後（7個×7回）','火晶Lv10解放後（8個×8回）']}]]},
   canyon:{noAmt:true,sel:{},items:[
     ['pt','個人戦功報酬',o=>CY_PT[o.al][o.pt],{al:['同盟1位','同盟2位','同盟3位'],pt:['戦功12万以上','戦功9万以上','戦功6万以上','戦功3万以上','戦功5千以上']}]]},
   reactivate:{sel:{},items:[
@@ -276,6 +274,7 @@ const OPT={
     ['legend','レジェンド（煤500）',()=>650+20*FC_BOX],
     ['normal','ノーマル（煤4）',o=>4*(o.nm+1),{nm:['1回','2回','3回','4回','5回']}]]},
 };
+const FANG=[6,7,8],FANG_LV=['自動','火晶Lv8解放前','火晶Lv8解放後','火晶Lv10解放後'],FANG_DAY=330; // 自動はサーバー FANG_DAY 日で Lv8解放後に切り替え
 const DIFF=['EASY','NORMAL','HARD','NIGHTMARE','HELL'];
 const KINDS=[['daily','毎日'],['weekly','毎週'],['main','週の主要イベント'],['event','イベント']];
 // 主要イベントは上の並び順に1週ずつ、4週で一巡。base の週が MAIN[idx]
@@ -309,21 +308,22 @@ const LS_KEY=IS_BETA?'beta_fcs1':'fcs1';
 if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
 
 const cp=o=>JSON.parse(JSON.stringify(o));
-const defState=()=>({v:2,start:toStr(today()),end:toStr(today()+83),own:0,goal:0,tab:'src',gran:'week',rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
+const defState=()=>({v:3,start:toStr(today()),end:toStr(today()+83),own:0,goal:0,tab:'src',gran:'week',rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
 let S=defState();
 const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 function readSrc(p,d){
-  const s={...p,on:!!d.on,amt:num(d.amt,p.max)};
-  if(p.n!==undefined) s.n=Math.round(num(d.n,99));
+  const s={...p,on:!!d.on,amt:p.fx?p.amt:num(d.amt,p.n===undefined?p.max:undefined)};
+  if(p.ex) s.lv=Math.min(3,Math.round(num(d.lv)));
+  if(p.n!==undefined) s.n=Math.round(num(d.n,nMax(s)));
   if(p.base){s.ag=AGNES.includes(d.ag)?d.ag:p.ag;if(d.ag===undefined||d.per!==p.per)s.amt=p.amt;}
   if(p.auto!==undefined) s.auto=d.auto===undefined?p.auto:!!d.auto;
   if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
   if(OPT[p.id]){
     const c=OPT[p.id],ls=Object.assign({},c.sel,...c.items.map(x=>x[3]));
-    if(OPT[p.id].noAmt||!d.ck&&p.old===s.amt) s.amt=0; // 以前「参考」に出していた値は新しい初期値に置き換える
+    if(c.noAmt) s.amt=0;
     s.ck=Array.isArray(d.ck)?c.items.map(x=>x[0]).filter(k=>d.ck.includes(k)):s.amt?[]:[...p.ck]; // 個数だけの旧データは「その他」のまま
     s.o=Object.fromEntries(Object.keys(p.o).map(k=>[k,Math.min(ls[k].length-1,Math.round(num(d.o?.[k]??p.o[k])))]));
   }
@@ -341,11 +341,28 @@ function readSrc(p,d){
   if(p.parts) s.pv=Object.fromEntries(p.parts.map((x,i)=>{
     let v=d.pv&&d.pv[x.k]!==undefined?num(d.pv[x.k]):null;
     if(v===null) v=x.st?(Array.isArray(d.sel)&&d.sel.length?Math.max(...d.sel)+1:p.pv[x.k]):!d.pv&&!i?num(d.amt):p.pv[x.k];
-    return [x.k,x.st?Math.min(x.st.length,Math.round(v)):Math.min(x.max||1e7,v)];
+    return [x.k,x.st?Math.min(x.st.length,Math.round(v)):Math.min(x.max||1e7,x.per?Math.round(v):v)];
   }));
   if(p.cds){s.cd=p.cds.includes(d.cd)?d.cd:p.cd;s.at={...p.at,dow:s.cd};}
   if(p.kind==='event'&&!p.at&&!p.fixed){const ok=toDay(d.date)!==null;s.date=ok?d.date:p.date||'';s.every=Math.min(12,Math.round(num(ok||d.every?d.every:p.every)));}
   return s;
+}
+// v2 までの保存データ: 以前の初期値のままなら新しい初期値へ。使っている交換・ショップの個数は変えない
+function toV3(x){
+  x={...x};
+  if(x.id==='mission'&&num(x.amt)===20) x.amt=10;
+  if(x.id==='card'){
+    if(num(x.amt)===6){x.amt=4;if(num(x.bonus)===10) x.bonus=16;}
+    else x.amt=Math.max(0,Math.round((num(x.amt)-7.18)*100)/100); // 宝箱込みで入力した値とみなす
+  }
+  if(x.id==='wish'&&!x.on) x.amt=0;
+  if(x.id==='fang'){
+    x.lv=Math.min(3,Math.round(num(x.o?.lv)));
+    if(!x.ck&&num(x.amt)===3) x.amt=0; // 以前「参考」に出していた値
+    x.n=x.on&&(x.ck?x.ck.includes('ex'):!num(x.amt))?FANG[Math.max(1,x.lv)-(x.lv?1:0)]:0;
+    if(!x.on) x.amt=0;
+  }
+  return x;
 }
 function applyLoaded(d){
   const s=defState();
@@ -358,9 +375,10 @@ function applyLoaded(d){
   if(d.rot&&toDay(d.rot.base)!==null&&MAIN[d.rot.idx]) s.rot={base:d.rot.base,idx:d.rot.idx};
   if(Number.isInteger(d.sv0)) s.sv0=d.sv0;
   if(d.kd!==undefined) s.kd=Math.round(num(d.kd,99999));
-  const src=d.src.filter(x=>x&&typeof x==='object');
+  let src=d.src.filter(x=>x&&typeof x==='object').map(x=>({...x}));
   const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
   if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
+  if(!(d.v>=3)) src=src.map(toV3);
   const al=src.find(x=>x.id==='alliance');
   if(al&&num(al.amt)&&!src.some(x=>x.id==='trade')){ // 同盟大作戦に入れていた雪原行商の分を移す
     src.push({id:'trade',on:al.on,amt:al.amt});al.ck=al.ck||[];al.amt=0;
@@ -411,14 +429,15 @@ const openS=new Set(); // 詳細を開いている入手源（保存しない）
 function toggleOpen(id){openS.has(id)?openS.delete(id):openS.add(id);render();}
 function toggleSrc(id,el){byId(id).on=el.checked;if(el.checked)openS.add(id);save();render();}
 function toggleCh(id,i){const s=byId(id);s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i].sort((a,b)=>a-b);save();render();}
+function setLv(id,v){const s=byId(id);s.lv=v;s.n=Math.min(s.n,nMax(s));save();render();}
 function onSrc(id,k,el){
-  const m=k==='amt'&&byId(id).max;if(m&&num(el.value)>m) el.value=m;
-  byId(id)[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value,99)):num(el.value);save();renderCalc();
+  const s=byId(id),m=k==='n'?nMax(s):k==='amt'&&s.n===undefined&&s.max;if(m&&num(el.value)>m) el.value=m;
+  s[k]=k==='date'?el.value:k==='n'?Math.round(num(el.value)):num(el.value);save();renderCalc();
 }
 function onPart(id,k,el){
-  const s=byId(id),m=s.parts.find(x=>x.k===k).max;
-  if(m&&num(el.value)>m) el.value=m;
-  s.pv[k]=num(el.value);save();renderCalc();
+  const s=byId(id),p=s.parts.find(x=>x.k===k);
+  if(p.max&&num(el.value)>p.max) el.value=p.max;
+  s.pv[k]=p.per?Math.round(num(el.value)):num(el.value);save();renderCalc();
 }
 function addSrc(kind){
   const name=(prompt('入手源の名前')||'').trim().slice(0,30);
@@ -437,11 +456,13 @@ function delSrc(id){
 // CALC
 // ============================================================
 const labN=d=>(LAB_STEPS.find(x=>d-S.sv0>=x[0])||[0,0])[1];
+const fangK=(s,d)=>s.lv?FANG[s.lv-1]:FANG[d-S.sv0>=FANG_DAY?1:0];
+const nMax=s=>s.ex?FANG[s.lv?s.lv-1:1]:s.max||99; // 自動の交換は切り替え後の回数まで入力できる
 const cnt=(s,d)=>s.base?s.base+s.ag:s.n===undefined?1:s.auto?labN(d):s.n;
 const stSum=(p,n)=>p.st.slice(0,n).reduce((a,b)=>a+b,0);
-const partV=(s,p)=>p.st?stSum(p,s.pv[p.k]):s.pv[p.k];
+const partV=(s,p)=>p.st?stSum(p,s.pv[p.k]):s.pv[p.k]*(p.per||1);
 const optSum=(s,d)=>OPT[s.id].items.reduce((t,x)=>t+(s.ck.includes(x[0])?x[2](s.o,d):0),0);
-const gain=(s,d=today())=>OPT[s.id]?optSum(s,d)+s.amt:s.tbl&&s.tr>=0?s.tbl[s.tr][1][s.df]:s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):s.parts?s.parts.reduce((t,p)=>t+partV(s,p),0):cnt(s,d)*s.amt/(s.per||1);
+const gain=(s,d=today())=>s.ex?Math.min(s.n,fangK(s,d))*fangK(s,d)+s.amt:OPT[s.id]?optSum(s,d)+s.amt:s.tbl&&s.tr>=0?s.tbl[s.tr][1][s.df]:s.ch?s.sel.reduce((t,i)=>t+s.ch[i],0):s.parts?s.parts.reduce((t,p)=>t+partV(s,p),0):cnt(s,d)*s.amt/(s.per||1)+(s.box||0);
 const gainOn=(s,d)=>gain(s,d)+(s.bonus&&dowOf(d)===s.dow?s.bonus:0);
 const mainOf=d=>MAIN[(((monOf(d)-monOf(toDay(S.rot.base)))/7+S.rot.idx)%4+4)%4];
 function occurs(s,d){
@@ -506,12 +527,18 @@ function srcCard(s){
   if(s.cds) row+=`<span>集計日</span>`+sel(s.cd,s.cds.map(x=>[x,DOW[x]+'曜']),`setCd('${s.id}',+this.value)`);
   if(s.kind==='weekly') row+=sel(s.dow,DOW.map((x,i)=>[i,x+'曜']),`onSrc('${s.id}','dow',this)`);
   const pin=(k,step)=>`<input class="inp" type="number" min="0" step="${step}" inputmode="decimal" value="${s.pv[k]||''}" placeholder="0" oninput="onPart('${s.id}','${k}',this)">`;
-  if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${p.sl?p.sl[i]:i+1+(p.n||'段階')+'まで'}（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this)`):pin(p.k,1)+'<span>個</span>'}</span>`).join('');
+  if(s.parts) row+=s.parts.map(p=>`<span class="pt"><span>${p.l}</span>${p.st?sel(s.pv[p.k],[[0,'未達'],...p.st.map((_,i)=>[i+1,`${p.sl?p.sl[i]:i+1+(p.n||'段階')+'まで'}（計${stSum(p,i+1)}個）`])],`onPart('${s.id}','${p.k}',this)`):pin(p.k,1)+`<span>${p.per?`回（最大${p.max}回・1回${p.per}個、計${p.max*p.per}個）`:`個${p.max?`（最大${p.max}個）`:''}`}</span>`}</span>`).join('');
   else if(s.ch) row+=s.ch.map((v,i)=>`<label class="ck"><input type="checkbox"${s.sel.includes(i)?' checked':''} onchange="toggleCh('${s.id}',${i})">${s.chl[i]} <b>${v}</b>個</label>`).join('');
   else if(OPT[s.id]){
     const osel=m=>Object.entries(m||{}).map(([k,v])=>sel(s.o[k],v.map((x,i)=>[i,x]),`setOpt('${s.id}','${k}',+this.value)`)).join('');
     row+=osel(OPT[s.id].sel)+OPT[s.id].items.map(([k,l,f,m])=>`<span class="pt"><label class="ck"><input type="checkbox"${s.ck.includes(k)?' checked':''} onchange="toggleOpt('${s.id}','${k}')">${l} <b>${fmt1(f(s.o,today()))}</b>個</label>${s.ck.includes(k)?osel(m):''}</span>`).join('')
       +(OPT[s.id].noAmt?'':`<span class="pt"><span>その他</span>${inp('amt',1)}<span>個</span></span>`);
+  }
+  else if(s.ex){
+    const k=fangK(s,today()),k2=FANG[1];
+    row+=sel(s.lv,FANG_LV.map((x,i)=>[i,x]),`setLv('${s.id}',+this.value)`)+`<span class="pt"><span>交換</span>${inp('n',1)}<span>回（最大${k}回・1回${k}個、計${k*k}個）</span></span>`
+      +(k<k2&&!s.lv?`<span style="width:100%;color:#60a5fa;">${ymd(S.sv0+FANG_DAY)}頃から最大${k2}回・1回${k2}個。${k2}回と入力すると、どちらの期間も上限まで交換する計算になります</span>`:'')
+      +(s.amt?`<span class="pt"><span>その他</span>${inp('amt',1)}<span>個</span></span>`:'');
   }
   else if(s.tbl) row+=sel(s.tr,[...s.tbl.map((x,i)=>[i,x[0]]),[-1,'手入力']],`setTrial('${s.id}',+this.value)`)
     +(s.tr<0?inp('amt',1)+'<span>個</span>':sel(s.df,s.tbl[s.tr][1].map((v,i)=>[i,`${DIFF[i]}（${v}個）`]),`onSrc('${s.id}','df',this)`));
@@ -522,8 +549,8 @@ function srcCard(s){
       +sel(s.auto?0:s.n,[[0,`自動（${labN(today())}回）`],...[5,6,7,8].map(n=>[n,n+'回'])],`setLab('${s.id}',+this.value)`)+`<span>× 平均</span>${inp('amt',0.01)}<span>個</span>`
       +(s.auto&&next?`<span style="width:100%;color:#60a5fa;">${ymd(S.sv0+next[0])}から${next[1]}回</span>`:'');
   }
-  else row+=s.n!==undefined?`<span>1日</span>${inp('n',1)}<span>${s.u||'回'} × 平均</span>${inp('amt',0.01)}<span>個</span>`:`${inp('amt',1)}<span>個</span>`;
-  if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
+  else row+=s.fx?`<span>1日</span>${inp('n',1)}<span>箱（最大${s.max}箱）× 期待値 ${s.amt}個</span>`:`${inp('amt',1)}<span>個${s.max?`（最大${s.max}個）`:''}</span>`;
+  if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 火晶宝箱1個（期待値 ${s.box}個）</span><span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
   return `<div class="r-card${s.on?'':' off'}${openS.has(s.id)?' open':''}">
     <div class="r-hdr"><label class="s-chk"><input type="checkbox" aria-label="${esc(s.name)}を計算に入れる"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"></label><button class="s-tap" aria-expanded="${openS.has(s.id)}" onclick="toggleOpen('${s.id}')"><span class="s-name">${esc(s.name)}</span><span class="s-sum" id="sum-${s.id}"></span><span class="s-arw">${openS.has(s.id)?'▲':'▼'}</span></button></div>
     ${openS.has(s.id)?`<div class="s-body"><div class="s-row">${row}${s.kind==='event'?`<span class="nx" id="next-${s.id}"></span>`:''}${s.custom?`<button class="s-del" onclick="delSrc('${s.id}')">削除</button>`:''}</div>${s.ref?`<div class="s-ref">${s.ref}</div>`:''}</div>`:''}
