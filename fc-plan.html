@@ -204,7 +204,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v18</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v19</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -315,9 +315,9 @@ const PRESET=[
   {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:10,ref:'270pt・325ptの宝箱で各5個'},
   {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,auto:true,n:5,amt:2.1,lo:1,hi:5,ref:'自動は攻略サイトの目安（約150日〜5回、約220日〜6回、約330日〜7回）。火晶Lv10解放後は8回を選択'},
   {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,base:24,ag:0,per:8,amt:5,lo:0,hi:2,ref:'1日24件（8件×3回）。平均は体感による推定で、公開値ではありません'},
-  {id:'agnes',kind:'daily',name:'🎁 アグネス宝箱',on:false,n:0,max:30,fx:true,amt:0.3,ref:'探求者の宝箱。1箱の期待値は、開示されている確率から計算した固定値。1日に開ける箱数を入力'},
-  {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,max:30,fx:true,amt:0.32,ref:'鉄枝宝箱。1箱の期待値は、開示されている確率から計算した固定値。1日に開ける箱数を入力'},
-  {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:4,box:7.18,bonus:16,dow:1,ref:'毎日4個＋火晶宝箱1個、購入時16個（課金）。毎週同じ曜日に購入する前提。火晶宝箱の期待値は、ゲーム内の確率（5個86.2%、10個8.5%、20個2.5%、40個1.6%、60個0.8%、100個0.4%）から計算'},
+  {id:'agnes',kind:'daily',name:'🎁 アグネス 探究者の宝箱',on:false,n:0,max:30,fx:true,amt:0.3,ref:'1箱の期待値は、開示されている確率から計算した固定値。1日に開ける箱数を入力'},
+  {id:'gareth',kind:'daily',name:'🎁 ガレス 鉄枝宝箱',on:false,n:0,max:30,fx:true,amt:0.32,ref:'1箱の期待値は、開示されている確率から計算した固定値。1日に開ける箱数を入力'},
+  {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,fx:true,amt:4,box:7.18,bonus:16,dow:1,ref:'毎日4個＋火晶宝箱1個、購入時16個（課金）。毎週同じ曜日に購入する前提。火晶宝箱の期待値は、ゲーム内の確率（5個86.2%、10個8.5%、20個2.5%、40個1.6%、60個0.8%、100個0.4%）から計算'},
   {id:'fort',kind:'weekly',name:'🏰 砦争奪戦',on:false,amt:0,dow:5,ref:'個数の情報なし。ゲーム内の報酬を入力'},
   {id:'wish',kind:'weekly',name:'🌠 願いショップ',on:false,amt:0,max:10,dow:1,ref:'週1回更新。1週に購入する個数を入力'},
   {id:'state',kind:'main',name:'👑 最強王国',on:false,amt:0,parts:[{k:'pre',l:'準備フェーズ ポイント報酬',n:'回',st:[5,5,5,5,5]},{k:'shop',l:'ショップ',max:100}],pv:{pre:5,shop:0}},
@@ -445,10 +445,7 @@ function readSrc(p,d){
 function toV3(x){
   x={...x};
   if(x.id==='mission'&&num(x.amt)===20) x.amt=10;
-  if(x.id==='card'){
-    if(num(x.amt)===6){x.amt=4;if(num(x.bonus)===10) x.bonus=16;}
-    else x.amt=Math.max(0,Math.round((num(x.amt)-7.18)*100)/100); // 宝箱込みで入力した値とみなす
-  }
+  if(x.id==='card'&&num(x.bonus)===10) x.bonus=16;
   if(x.id==='wish'&&!x.on) x.amt=0;
   if(x.id==='fang'){
     x.lv=Math.min(3,Math.round(num(x.o?.lv)));
@@ -646,7 +643,7 @@ function srcCard(s){
       +sel(s.auto?0:s.n,[[0,`自動（${labN(today())}回）`],...[5,6,7,8].map(n=>[n,n+'回'])],`setLab('${s.id}',+this.value)`)+`<span>× 平均</span>${inp('amt',0.01)}<span>個</span>`
       +(s.auto&&next?`<span style="width:100%;color:#60a5fa;">${ymd(S.sv0+next[0])}から${next[1]}回</span>`:'');
   }
-  else row+=s.fx?`<span>1日</span>${inp('n',1)}<span>箱（最大${s.max}箱）× 期待値 ${s.amt}個</span>`:`${inp('amt',1)}<span>個${s.max?`（最大${s.max}個）`:''}</span>`;
+  else row+=s.fx&&s.n===undefined?`<span>${s.amt}個</span>`:s.fx?`<span>1日</span>${inp('n',1)}<span>箱（最大${s.max}箱）× 期待値 ${s.amt}個</span>`:`${inp('amt',1)}<span>個${s.max?`（最大${s.max}個）`:''}</span>`;
   if(s.bonus!==undefined) row=`<span>毎日</span>${row}<span>＋ 火晶宝箱1個（期待値 ${s.box}個）</span><span>＋ 購入時</span>${inp('bonus',1)}<span>個</span>`+sel(s.dow,DOW.map((x,i)=>[i,x+'曜に購入']),`onSrc('${s.id}','dow',this)`);
   return `<div class="r-card${s.on?'':' off'}${openS.has(s.id)?' open':''}">
     <div class="r-hdr"><label class="s-chk"><input type="checkbox" aria-label="${esc(s.name)}を計算に入れる"${s.on?' checked':''} onchange="toggleSrc('${s.id}',this)"></label><button class="s-tap" aria-expanded="${openS.has(s.id)}" onclick="toggleOpen('${s.id}')"><span class="s-name">${esc(s.name)}</span><span class="s-sum" id="sum-${s.id}"></span><span class="s-arw">${openS.has(s.id)?'▲':'▼'}</span></button></div>
