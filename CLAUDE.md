@@ -24,8 +24,7 @@ wos/
 ├── city-relocation.html       # 都市移転ガイド
 ├── alliance-roster.html       # 同盟名簿ビューア（.xlsx/.csv を読み込み、並べ替え・列の表示切替・絞り込み・集計。xlsx は外部ライブラリなしで解析）
 ├── war-academy.html           # 戦争学園計算（研究: 盾兵10項目 ／ 建物: 火晶強化。火晶計算ツールと同じ式。データは公式Wiki）
-├── fc-schedule.html          # 火晶取得スケジュール（入手源ごとの個数・周期から取得数・累計・目標到達日を計算。個数の初期値は攻略サイトの値で公式値ではない）
-├── fc-plan.html              # 火晶・精錬火晶プラン（fc-schedule.html のコピーに、精錬火晶のスーパー精製とFC6〜8建築の日別計画を統合。入手源の計算部分は fc-schedule.html と同じなので、片方を直したらもう片方にも反映する）
+├── fc-plan.html              # 火晶・精錬火晶プラン（入手源ごとの火晶の取得予定と、精錬火晶のスーパー精製・FC6〜8建築の日別計画。入手源の個数の初期値は、ゲーム内・攻略サイト・体感の値が混在。旧 fc-schedule.html は廃止し、このツールに一本化した）
 ├── beta/sw.js                 # 確認版（gh-pages の beta/）用：旧SWの登録解除のみ
 ├── beta/fc-plan-sw.js         # 確認版の fc-plan.html 専用のオフライン対応（network-first、スコープは fc-plan.html のみ）
 ├── src/                       # hero-gear-calc.html のロジックの TypeScript 版 + テスト（Jest）
@@ -54,7 +53,7 @@ wos/
 
 ```
 git fetch origin gh-pages <開発ブランチ名>
-git diff --name-status origin/<開発ブランチ名> origin/gh-pages -- index.html gear-gem-calculator.html fc-calculator.html phase2.html phase3.html heal-calculator.html resource-calc.html event-scheduler.html canyon-battle.html hero-gear-calc.html ocr-phase1.html city-relocation.html war-academy.html alliance-roster.html fc-schedule.html fc-plan.html manifest.json sw.js beta/sw.js beta/fc-plan-sw.js .nojekyll
+git diff --name-status origin/<開発ブランチ名> origin/gh-pages -- index.html gear-gem-calculator.html fc-calculator.html phase2.html phase3.html heal-calculator.html resource-calc.html event-scheduler.html canyon-battle.html hero-gear-calc.html ocr-phase1.html city-relocation.html war-academy.html alliance-roster.html fc-plan.html manifest.json sw.js beta/sw.js beta/fc-plan-sw.js .nojekyll
 ```
 
 出力が空であれば同一バージョン。差分がある場合は `gh-pages` にのみ存在する変更（直接編集されたhotfixなど）を先に開発ブランチへ取り込んでから、新しい作業を始めること。
@@ -72,7 +71,7 @@ git diff --name-status origin/<開発ブランチ名> origin/gh-pages -- index.h
 - `beta/sw.js` は登録を解除するだけの Service Worker。以前の `beta/` は本番と同じ cache-first の SW を `beta/` スコープで登録していたため、スマホに古い確認版が残り続けていた。これを差し替えて解除させる（反映後、1回目の再読み込みで解除され、2回目から新しい確認版が表示される）。確認版のページ自体は SW を登録しない。例外は `fc-plan.html` で、`beta/fc-plan-sw.js` を `fc-plan.html` だけのスコープで登録する。network-first なのでオンラインなら常に最新の確認版が出る（本番に出すときは `sw.js` の `APP_FILES` に加え、本番では `sw.js` を登録する）。
 - 確認版と本番は同一オリジンなので localStorage を共有する。確認版で本番データを壊さないよう、パスに `/beta/` を含むときは保存キーを分ける（`fc-calculator.html` では `IS_BETA` 判定で `fc3` → `beta_fc3`）。確認版はヘッダーに「確認版」バッジを表示する。本番データで確認したいときは 💾 バックアップを本番でコピーし確認版で復元する。
 - `beta/` のURLは本番 `sw.js` の `APP_URLS` に含まれないため、本番の SW にもキャッシュされない（ただし GitHub Pages のHTTPキャッシュで反映に数分かかることがある）。
-- 現時点で確認版対応済みなのは `fc-calculator.html`・`war-academy.html`（`wa1` → `beta_wa1`）・`resource-calc.html`（`wos_resource_calc_v2` → `beta_wos_resource_calc_v2`）・`alliance-roster.html`（`roster1` → `beta_roster1`）・`fc-schedule.html`（`fcs1` → `beta_fcs1`）・`fc-plan.html`（`fcp1` → `beta_fcp1`。初回と取り込みボタンで `fcs1`／`beta_fcs1` を読むだけで、書き込まない）・`index.html`（保存データなし。SW登録スキップとバッジのみ）。`index.html` は `beta/` 配下では、`BETA_READY` に入っていないツールへのリンクを本番（`../`）に書き換える。確認版対応したツールは `BETA_READY` に追加すること。確認版のホームには、本番のホームに出していない `fc-plan.html` も「お試し」カードとして表示する（`index.html` のスクリプトが `beta/` 配下でだけ追加する。本番に出すときは通常のカードに移す）。`gh-pages` の `beta/` に残っている他のページ（gear-gem-calculator / heal-calculator）は旧来のコピーで、保存キーが本番と共通。これらを `beta/` で確認する場合は、先に同じ対応（保存キー分離・SW登録スキップ・バッジ）を入れてからコピーすること。新しいページは最初からこの対応を入れる。
+- 現時点で確認版対応済みなのは `fc-calculator.html`・`war-academy.html`（`wa1` → `beta_wa1`）・`resource-calc.html`（`wos_resource_calc_v2` → `beta_wos_resource_calc_v2`）・`alliance-roster.html`（`roster1` → `beta_roster1`）・`fc-plan.html`（`fcp1` → `beta_fcp1`。廃止した `fc-schedule.html` の保存データ `fcs1`／`beta_fcs1` が端末に残っていれば、初回と取り込みボタンで読むだけで、書き込まない）・`index.html`（保存データなし。SW登録スキップとバッジのみ）。`index.html` は `beta/` 配下では、`BETA_READY` に入っていないツールへのリンクを本番（`../`）に書き換える。確認版対応したツールは `BETA_READY` に追加すること。確認版のホームには、本番のホームに出していない `fc-plan.html` も「お試し」カードとして表示する（`index.html` のスクリプトが `beta/` 配下でだけ追加する。本番に出すときは通常のカードに移す）。`gh-pages` の `beta/` に残っている他のページ（gear-gem-calculator / heal-calculator）は旧来のコピーで、保存キーが本番と共通。これらを `beta/` で確認する場合は、先に同じ対応（保存キー分離・SW登録スキップ・バッジ）を入れてからコピーすること。新しいページは最初からこの対応を入れる。
 
 ## ブランチ運用
 
@@ -182,7 +181,7 @@ The 6-piece attack bonus uses the **6th-lowest-ranked** (minimum) equipped part'
 
 `sw.js` is shared by the 6 pages that make up the installable app — `index.html` (home) and the 5 tools linked from it: `gear-gem-calculator.html`, `fc-calculator.html`, `war-academy.html`, `resource-calc.html`, `heal-calculator.html`. Each of those 6 pages registers it with `{scope:'./'}` (the `wos/` directory root) so that the bare root URL (`/`) is covered too — a single-file scope can't cover a directory-index request.
 
-Registering at the directory root would, by default, let the service worker intercept every page under `wos/`, including the independent tools (`phase2.html`, `phase3.html`, `event-scheduler.html`, `canyon-battle.html`, `hero-gear-calc.html`, `ocr-phase1.html`, `city-relocation.html`, `alliance-roster.html`, `fc-schedule.html`, `fc-plan.html`) that were never meant to be part of this offline app. To prevent that, `sw.js`'s `fetch` handler checks the request URL against an explicit allowlist (`APP_URLS`, built from `APP_FILES`) and does nothing (`return` without calling `respondWith`) for anything not in it — those pages fall through to a normal, uncached network request. Only the 6 pages register the service worker at all.
+Registering at the directory root would, by default, let the service worker intercept every page under `wos/`, including the independent tools (`phase2.html`, `phase3.html`, `event-scheduler.html`, `canyon-battle.html`, `hero-gear-calc.html`, `ocr-phase1.html`, `city-relocation.html`, `alliance-roster.html`, `fc-plan.html`) that were never meant to be part of this offline app. To prevent that, `sw.js`'s `fetch` handler checks the request URL against an explicit allowlist (`APP_URLS`, built from `APP_FILES`) and does nothing (`return` without calling `respondWith`) for anything not in it — those pages fall through to a normal, uncached network request. Only the 6 pages register the service worker at all.
 
 `sw.js` implements a **cache-first** strategy for the allowlisted files:
 - On install: caches `APP_FILES` (`./`, `./index.html`, and the 5 tool pages, plus `./manifest.json`/`./sw.js`) under a versioned cache key, fetched with `cache:'reload'` so a stale HTTP-cached copy is never precached — precached in full on first visit to *any* of the 6 pages, so all 6 work offline even if the others were never individually visited
