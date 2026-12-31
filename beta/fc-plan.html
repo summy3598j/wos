@@ -167,7 +167,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v8</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v9</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -229,7 +229,7 @@ button.pl-k{width:100%;font-family:inherit;}
     <div class="help-sec"><h3>合計の見方</h3><p>各入手源の右上に、1回分の合計（毎日のものは1日分、ウィークリーカードは1週分）と、期間中の合計を表示します。</p></div>
     <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
     <div class="help-sec"><h3>④ 比率</h3><p>開始日から84日間（4週周期と3週周期のイベントが偏りなく入る長さ）の取得数を、入手源ごとの割合で円グラフに表示します。約5%以上の入手源を個別に色分けし、それ未満は「その他」にまとめます。</p></div>
-    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1日24件（8件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、6件で平均4個を推定値としています（幅は1件0〜2個で計算）。</p></div>
+    <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1日24件（8件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、8件で平均5個を推定値としています（幅は1件0〜2個で計算）。</p></div>
     <div class="help-sec"><h3>計算に含まないもの</h3><p>建築時間、生肉・木材などの資材、火晶煤などの別アイテムは含みません。「入手源」「スケジュール」「比率」と画面上部の結果は、精製と建築で使う前の取得数です。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
   </div>
@@ -268,7 +268,7 @@ button.pl-k{width:100%;font-family:inherit;}
 const PRESET=[
   {id:'mission',kind:'daily',name:'📋 デイリーミッション',on:true,amt:20,ref:'参考: 270pt・325ptの宝箱で各10個'},
   {id:'lab',kind:'daily',name:'⚗️ 錬成実験室',on:true,auto:true,n:5,amt:2.1,lo:1,hi:5,ref:'自動は攻略サイトの目安（約150日〜5回、約220日〜6回、約330日〜7回）。火晶Lv10解放後は8回を選択'},
-  {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,base:24,ag:0,per:6,amt:4,lo:0,hi:2,ref:'1日24件（8件×3回）。平均は体感による推定で、公開値ではありません'},
+  {id:'intel',kind:'daily',name:'🗼 灯台（情報ミッション）',on:false,base:24,ag:0,per:8,amt:5,lo:0,hi:2,ref:'1日24件（8件×3回）。平均は体感による推定で、公開値ではありません'},
   {id:'agnes',kind:'daily',name:'🎁 アグネス宝箱',on:false,n:0,u:'箱',amt:0.3,ref:'1箱の期待値 0.3個。1日に開ける箱数を入力'},
   {id:'gareth',kind:'daily',name:'🎁 ガレス宝箱',on:false,n:0,u:'箱',amt:0.32,ref:'1箱の期待値 0.32個。1日に開ける箱数を入力'},
   {id:'card',kind:'daily',name:'💳 火晶ウィークリーカード',on:false,amt:6,bonus:10,dow:1,ref:'参考: 毎日6個＋購入時10個（課金）。毎週同じ曜日に購入する前提'},
@@ -366,7 +366,7 @@ function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 function readSrc(p,d){
   const s={...p,on:!!d.on,amt:num(d.amt)};
   if(p.n!==undefined) s.n=Math.round(num(d.n,99));
-  if(p.base){s.ag=AGNES.includes(d.ag)?d.ag:p.ag;if(d.ag===undefined)s.amt=p.amt;}
+  if(p.base){s.ag=AGNES.includes(d.ag)?d.ag:p.ag;if(d.ag===undefined||d.per!==p.per)s.amt=p.amt;}
   if(p.auto!==undefined) s.auto=d.auto===undefined?p.auto:!!d.auto;
   if(p.ch) s.sel=Array.isArray(d.sel)?p.ch.map((_,i)=>i).filter(i=>d.sel.includes(i)):[];
   if(OPT[p.id]){
