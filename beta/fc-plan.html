@@ -204,7 +204,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v19</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v20</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -1051,7 +1051,7 @@ function planForm(){
     <div class="s-row"><span>週の精製回数</span>${sel(P.auto?1:P.eff?'e'+P.n:0,[[1,'自動（最短）'],...EFF.map(n=>['e'+n,`${n}回（火晶${fmtN(weekCost(n))}→精錬${fmt1(weekEV(n))}）`]),[0,'手動で入力']],'setNMode(this.value)')}${P.auto||P.eff?'':ni('n',P.n,`setPlNum('n',this,CAP,1)`)+'<span>回</span>'}</div>
     <div class="s-row"><button class="pl-btn" id="pl-refine" onclick="openRefine()">⚗️ 効率の良い回数の表と説明 ›</button></div>
     <label class="s-row pl-st"><input type="checkbox" id="pl-boost"${P.boost?' checked':''} onchange="setPl('boost',this.checked)"><span>スポット的に回数を変えることを考慮する（余裕がある週だけ1段上げる）</span></label>
-    <div class="s-row"><button class="pl-btn" onclick="importSrc()">取得スケジュールから入手源を取り込む</button></div>
+    ${hasOld()?'<div class="s-row"><button class="pl-btn" onclick="importSrc()">旧「火晶取得スケジュール」から入手源を取り込む</button></div>':''}
   </div></div>
   <div class="grp"><div class="grp-ttl">対象の建築と順番</div><div class="r-card pl-c">
     <div class="s-row"><span>進め方</span>${sel(P.byFc?1:0,[[1,'FCごと（全建築FC6→FC7→FC8）'],[0,'建築ごと（上から順に目標まで）']],`setPl('byFc',this.value==='1')`)}</div>
@@ -1083,16 +1083,21 @@ function shortOf(o,x){
 }
 // 比較表の行の回数で計画を引き直す。自動の行なら自動に戻す。表の数字と同じ計画になるよう、スポットは外す
 function pickN(n,auto){S.pl.auto=auto;if(!auto) S.pl.n=n;S.pl.eff=!auto&&EFF.includes(n);S.pl.boost=false;save();renderPlan();}
+// 完了までに使う火晶（精製＋建築）と、そのうち精製の分。t=計画で必要な精錬火晶（手持ちを除く）
+function spCell(o,x,t){
+  const sp=spentOf(x),got=x.refined+t;
+  return `<span><b class="ct-t">${fmtN(sp+o.queue.reduce((s,b)=>s+b.crystal,0))}</b><small>うち精製 ${fmtN(sp)}</small>${got>0&&sp?`<small>1個あたり ${(sp/got).toFixed(1)}</small>`:''}</span>`;
+}
 // 自動の回数・20回・26回・手動の回数と、それより1段階多い回数の比較
 function cmpTable(o,best,R,t,mix){
   const up=upOf(R.n);
   const ns=[...new Set([20,26,...(best?[best.n]:[]),R.n,...(up?[up]:[])])].sort((a,b)=>a-b);
   return `<div class="grp"><div class="grp-ttl">精製回数の比較</div>
-    <div class="ct-r pt-h"><span>週の回数</span><span>完了</span><span>精製に使う火晶</span><span>残り火晶</span><span>届く確率</span></div>${mix?`<div class="ct-r pt-r cur" id="ct-mix"><span><b>${mix.n}回</b><small>↑${mix.u}回</small></span><span><b>${mix.weeks}週目</b><small>${md(mix.end)} <span class="ok">−${R.end-mix.end}日</span></small></span><span><b>${fmtN(spentOf(mix))}</b><small>1個あたり ${(spentOf(mix)/(mix.refined+t)).toFixed(1)}</small></span><span><b>${fmtN(mix.crystal)}</b></span><span><b>${(probOf(pullsOf(mix),t,o.used)*100).toFixed(1)}%</b></span><div class="ct-s">スポット：余裕がある${mix.up.size}週だけ${mix.u}回に上げる</div></div>`:''}${ns.map(n=>{
-      const x=n===R.n?R:n===best?.n?best:{n,...simulate({...o,n})},sp=spentOf(x),got=x.refined+t,late=best&&x.done?x.weeks-best.weeks:0,sh=shortOf(o,x);
+    <div class="ct-r pt-h"><span>週の回数</span><span>完了</span><span>火晶の合計消費</span><span>残り火晶</span><span>届く確率</span></div>${mix?`<div class="ct-r pt-r cur" id="ct-mix"><span><b>${mix.n}回</b><small>↑${mix.u}回</small></span><span><b>${mix.weeks}週目</b><small>${md(mix.end)} <span class="ok">−${R.end-mix.end}日</span></small></span>${spCell(o,mix,t)}<span><b>${fmtN(mix.crystal)}</b></span><span><b>${(probOf(pullsOf(mix),t,o.used)*100).toFixed(1)}%</b></span><div class="ct-s">スポット：余裕がある${mix.up.size}週だけ${mix.u}回に上げる</div></div>`:''}${ns.map(n=>{
+      const x=n===R.n?R:n===best?.n?best:{n,...simulate({...o,n})},late=best&&x.done?x.weeks-best.weeks:0,sh=shortOf(o,x);
       const tag=[n===best?.n?'自動':'',!S.pl.auto&&n===R.n?S.pl.eff?'選択中':'手動':'',n===up?'1段階上':''].filter(Boolean).join('・');
-      return `<div class="ct-r pt-r${n===R.n&&!mix?' cur':''}" role="button" tabindex="0" onclick="pickN(${n},${n===best?.n})" data-n="${n}"><span><b>${n}回</b>${tag?`<small>${tag}</small>`:''}</span>${x.done?`<span><b>${x.weeks}週目</b><small>${md(x.end)}${late?` <i>＋${late}週</i>`:''}</small></span><span><b>${fmtN(sp)}</b>${got>0&&sp?`<small>1個あたり ${(sp/got).toFixed(1)}</small>`:''}</span><span><b>${fmtN(x.crystal)}</b></span><span><b>${(probOf(pullsOf(x),t,o.used)*100).toFixed(1)}%</b></span>`:`<span class="ct-x">${MAX_WEEKS}週以内に完了しません</span>`}${sh?`<div class="ct-s">${sh.v?`火晶が <b>${fmtN(sh.v)}個</b> 不足（週あたり約${fmtN(sh.v/sh.f.weeks)}個）。足りれば${sh.f.weeks}週目（${md(sh.f.end)}）に完了`:'火晶の不足なし（精錬火晶が貯まりしだい完了）'}</div>`:''}</div>`;}).join('')}
-    <div class="s-ref ct-n">行をタップすると、その回数で計画を引き直します（「自動」の行で自動に戻ります）。「1個あたり」は精錬火晶1個に使う火晶（期待値）です。残り火晶は、それぞれの完了週の時点の数です。「不足」は、その回数を火晶切れなしで続け、最も早い週に終えるために、今の手持ちにあと何個必要かです。</div></div>`;
+      return `<div class="ct-r pt-r${n===R.n&&!mix?' cur':''}" role="button" tabindex="0" onclick="pickN(${n},${n===best?.n})" data-n="${n}"><span><b>${n}回</b>${tag?`<small>${tag}</small>`:''}</span>${x.done?`<span><b>${x.weeks}週目</b><small>${md(x.end)}${late?` <i>＋${late}週</i>`:''}</small></span>${spCell(o,x,t)}<span><b>${fmtN(x.crystal)}</b></span><span><b>${(probOf(pullsOf(x),t,o.used)*100).toFixed(1)}%</b></span>`:`<span class="ct-x">${MAX_WEEKS}週以内に完了しません</span>`}${sh?`<div class="ct-s">${sh.v?`火晶が <b>${fmtN(sh.v)}個</b> 不足（週あたり約${fmtN(sh.v/sh.f.weeks)}個）。足りれば${sh.f.weeks}週目（${md(sh.f.end)}）に完了`:'火晶の不足なし（精錬火晶が貯まりしだい完了）'}</div>`:''}</div>`;}).join('')}
+    <div class="s-ref ct-n">行をタップすると、その回数で計画を引き直します（「自動」の行で自動に戻ります）。「火晶の合計消費」は、完了までに精製と建築で使う火晶の合計です。「1個あたり」は精錬火晶1個に使う火晶（期待値）です。残り火晶は、それぞれの完了週の時点の数です。「不足」は、その回数を火晶切れなしで続け、最も早い週に終えるために、今の手持ちにあと何個必要かです。</div></div>`;
 }
 function renderPlan(){
   planNow=null;$('plan').innerHTML=planForm();
@@ -1118,7 +1123,7 @@ function renderPlanOut(){
     const ns=pullsOf(R),t=tr-S.pl.ref,p=probOf(ns,t,I.used),low=p<.9;
     h+=`<div class="pl-pr"><div class="rs-l">目標の精錬火晶に届く確率（この${mix?'計画':'回数'}を${Math.max(0,R.weeks-I.sw+1)}週続けた場合）</div><div class="rs-v ${low?'ng':'ok'}" id="pl-prob">${(p*100).toFixed(1)}%</div>${low?`<div class="rs-s"><b class="ng">1週ずれる可能性あり</b>（もう1週続けると${(probOf([...ns,R.n],t,I.used)*100).toFixed(1)}%）</div>`:''}</div>`;
   }
-  h+=`<div class="pl-pr rs-s">建築の必要数：火晶 ${fmtN(tc)}個・精錬火晶 ${fmtN(tr)}個／精製に使う火晶：${fmtN(spentOf(R))}個</div></div>`;
+  h+=`<div class="pl-pr rs-s">建築の必要数：火晶 ${fmtN(tc)}個・精錬火晶 ${fmtN(tr)}個／精製に使う火晶：${fmtN(spentOf(R))}個${R.done?`／火晶の合計消費：<b>${fmtN(spentOf(R)+tc)}</b>個`:''}</div></div>`;
   if(pre.length) h+=`<div class="pl-warn">順番が建築の前提条件に合いません：${pre.slice(0,4).join('、')}${pre.length>4?` ほか${pre.length-4}件`:''}を上げる必要があります</div>`;
   if(R.log.some(l=>l.late&&!l.lim)) h+='<div class="pl-warn">⚠ の週は、火晶が足りない日の精製を翌日以降に回しています</div>';
   if(R.log.some(l=>l.lim)) h+='<div class="pl-warn">※ の週は、火晶が足りないため精製回数を減らしています</div>';
@@ -1133,8 +1138,9 @@ function renderPlanOut(){
     <div class="foot">🔥は火晶、⚗️は精錬火晶の、その日の終わりの残りです。精錬火晶は期待値で計算しています。その日の獲得火晶は、同じ日の精製と建築に使える扱いです。建築は、その週の残りの精製に使う火晶を確保したうえで、足りた日に行います。建築時間と資材は含みません。週の獲得火晶の欄に数を入れると、その週だけ上書きできます（空にすると自動に戻ります）。</div>`;
   out(h);
 }
-// 取得スケジュール（fc-schedule.html）の保存データから入手源・日程・サーバー情報だけを写す。元のデータは変更しない
+// 廃止した取得スケジュール（fc-schedule.html）の保存データから入手源・日程・サーバー情報だけを写す。元のデータは変更しない
 const SRC_KEY=IS_BETA?'beta_fcs1':'fcs1';
+const hasOld=()=>{try{return !!localStorage.getItem(SRC_KEY);}catch(e){return false;}};
 function readSrcTool(first){
   try{
     const d=JSON.parse(localStorage.getItem(SRC_KEY)||'null');if(!d||!Array.isArray(d.src)) return false;
