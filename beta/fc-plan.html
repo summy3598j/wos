@@ -204,7 +204,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v23</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v24</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -486,7 +486,6 @@ function applyLoaded(d){
 }
 function load(){
   try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(d&&Array.isArray(d.src)){applyLoaded(d);return;}}catch(e){}
-  readSrcTool(true); // 初回だけ取得スケジュールの入手源を引き継ぐ
 }
 
 // ============================================================
@@ -773,7 +772,7 @@ const BLD=[
 const PRE={6:['embassy','infantry'],7:['embassy','marksman'],8:['embassy','lancer']};
 const CAP=100,MAX_WEEKS=200;
 const RS_DEF='2027-01-04'; // スーパー精製の実装予定日（見込み）。空欄=実装済み
-const defPlan=()=>({log:[],boost:false,eff:false,rs:RS_DEF,step:false,ref:0,used:0,auto:true,n:11,flat:false,inc:300,dust:0,ov:{},byFc:true,k:null,b:BLD.map(x=>({id:x.id,on:!x.off,cur:5,st:0,tgt:8}))});
+const defPlan=()=>({log:[],boost:false,eff:false,rs:RS_DEF,step:false,ref:0,used:0,auto:true,n:11,dust:0,ov:{},byFc:true,k:null,b:BLD.map(x=>({id:x.id,on:!x.off,cur:5,st:0,tgt:8}))});
 const bld=id=>BLD.find(x=>x.id===id);
 const needOf=id=>S.pl.k&&S.pl.k.need[id]||bld(id).need;
 const tiers=()=>S.pl.k?S.pl.k.tiers:TIERS;
@@ -784,7 +783,7 @@ function readPlan(d){
   p.log=readLog(d.log);
   if(d.rs===''||toDay(d.rs)!==null) p.rs=d.rs;
   p.ref=num(d.ref);p.used=Math.round(num(d.used,CAP));p.auto=d.auto!==false;p.n=Math.max(1,Math.round(num(d.n??p.n,CAP)));p.eff=!!d.eff&&!p.auto&&EFF.includes(p.n);
-  p.flat=!!d.flat;p.step=!!d.step;p.boost=!!d.boost;p.inc=num(d.inc??p.inc);p.dust=num(d.dust);p.byFc=d.byFc!==false;
+  p.step=!!d.step;p.boost=!!d.boost;p.dust=num(d.dust);p.byFc=d.byFc!==false;
   Object.entries(d.ov||{}).forEach(([k,v])=>{if(toDay(k)!==null) p.ov[k]=num(v);});
   if(Array.isArray(d.b)){
     const fc=(v,x)=>[5,6,7,8].includes(v)?v:x,seen=d.b.filter((x,i)=>x&&bld(x.id)&&d.b.findIndex(y=>y&&y.id===x.id)===i);
@@ -914,7 +913,7 @@ function preWarn(q){
 }
 function planInput(){
   const a=toDay(S.start),w0=monOf(a),mon=w=>w0+(w-1)*7,wk=d=>(monOf(d)-w0)/7+1;
-  const base=memo(i=>S.pl.flat?S.pl.inc/7:dayGain(a+i).sum),from=w=>Math.max(a,mon(w));
+  const base=memo(i=>dayGain(a+i).sum),from=w=>Math.max(a,mon(w));
   const auto=memo(w=>{let t=0;for(let d=from(w);d<mon(w)+7;d++) t+=base(d-a);return t;});
   // 週の上書きと微粒子の分は、その週の日別の獲得数の割合で各日に割り振る
   const eff=memo(w=>Math.max(0,(S.pl.ov[toStr(mon(w))]??auto(w))-S.pl.dust*(mon(w)+7-from(w))/7));
@@ -1045,14 +1044,13 @@ function planForm(){
   return `<div id="pl-rec"></div><div class="grp"><div class="grp-ttl">手持ちと獲得</div><div class="r-card pl-c">
     <div class="s-row"><span>手持ちの火晶 <b class="pl-w">${fmtN(S.own)}</b>（上の「現在の所持火晶」）</span></div>
     <div class="s-row"><span>手持ちの精錬火晶</span>${ni('ref',P.ref,`setPlNum('ref',this)`)}<span>個</span></div>
-    <div class="s-row"><span>週の獲得火晶</span>${sel(P.flat?1:0,[[0,'入手源から自動'],[1,'毎週同じ数']],`setPl('flat',this.value==='1')`)}${P.flat?ni('inc',P.inc,`setPlNum('inc',this)`)+'<span>個</span>':''}</div>
+    <div class="s-row"><span>週の獲得火晶：入手源から計算</span><button class="pl-btn" onclick="setTab('src')">入手源を開く ›</button></div>
     <div class="s-row"><span>微粒子などに回す分</span>${ni('dust',P.dust,`setPlNum('dust',this)`)}<span>個/週（獲得から引く）</span></div>
     <div class="s-row"><span>スーパー精製の開始日</span><input class="inp" id="pl-rs" type="date" value="${P.rs}" onchange="setPl('rs',this.value)"></div>
     ${wait?'':`<div class="s-row"><span>今週すでに精製した回数</span>${ni('used',P.used,`setPlNum('used',this,CAP)`)}<span>回</span></div>`}
     <div class="s-row"><span>週の精製回数</span>${sel(P.auto?1:P.eff?'e'+P.n:0,[[1,'自動（最短）'],...EFF.map(n=>['e'+n,`${n}回（火晶${fmtN(weekCost(n))}→精錬${fmt1(weekEV(n))}）`]),[0,'手動で入力']],'setNMode(this.value)')}${P.auto||P.eff?'':ni('n',P.n,`setPlNum('n',this,CAP,1)`)+'<span>回</span>'}</div>
     <div class="s-row"><button class="pl-btn" id="pl-refine" onclick="openRefine()">⚗️ 効率の良い回数の表と説明 ›</button></div>
     <label class="s-row pl-st"><input type="checkbox" id="pl-boost"${P.boost?' checked':''} onchange="setPl('boost',this.checked)"><span>スポット的に回数を変えることを考慮する（余裕がある週だけ1段上げる）</span></label>
-    ${hasOld()?'<div class="s-row"><button class="pl-btn" onclick="importSrc()">旧「火晶取得スケジュール」から入手源を取り込む</button></div>':''}
   </div></div>
   <div class="grp"><div class="grp-ttl">対象の建築と順番</div><div class="r-card pl-c">
     <div class="s-row"><span>進め方</span>${sel(P.byFc?1:0,[[1,'FCごと（全建築FC6→FC7→FC8）'],[0,'建築ごと（上から順に目標まで）']],`setPl('byFc',this.value==='1')`)}</div>
@@ -1149,22 +1147,6 @@ function renderPlanOut(){
     <div class="foot">🔥は火晶、⚗️は精錬火晶の、その日の終わりの残りです。精錬火晶は期待値で計算しています。その日の獲得火晶は、同じ日の精製と建築に使える扱いです。建築は、その週の残りの精製に使う火晶を確保したうえで、足りた日に行います。建築時間と資材は含みません。週の獲得火晶の欄に数を入れると、その週だけ上書きできます（空にすると自動に戻ります）。</div>`;
   out(h);
 }
-// 廃止した取得スケジュール（fc-schedule.html）の保存データから入手源・日程・サーバー情報だけを写す。元のデータは変更しない
-const SRC_KEY=IS_BETA?'beta_fcs1':'fcs1';
-const hasOld=()=>{try{return !!localStorage.getItem(SRC_KEY);}catch(e){return false;}};
-function readSrcTool(first){
-  try{
-    const d=JSON.parse(localStorage.getItem(SRC_KEY)||'null');if(!d||!Array.isArray(d.src)) return false;
-    const keep=S;applyLoaded(d);
-    S={...keep,src:S.src,rot:S.rot,sv0:S.sv0,kd:S.kd,own:first&&S.own||keep.own};return true;
-  }catch(e){return false;}
-}
-function importSrc(){
-  if(!confirm('「火晶取得スケジュール」の入手源と日程で、このツールの入手源を置き換えますか？')) return;
-  if(!readSrcTool()){alert('この端末に「火晶取得スケジュール」の保存データがありません');return;}
-  save();render();alert('取り込みました');
-}
-
 // ============================================================
 // REFINE PAGE（#refine。スーパー精製の効率の表と説明）
 // ============================================================
