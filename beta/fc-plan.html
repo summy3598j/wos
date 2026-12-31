@@ -35,6 +35,7 @@ input,select{outline:none;}
 .bkup-btn{display:block;width:100%;border-radius:8px;padding:8px;font-size:13px;font-weight:700;text-align:center;cursor:pointer;margin-top:6px;background:#1e3a5c;color:#60a5fa;}
 .mode-bar{display:flex;background:#0a1520;border-bottom:1px solid #1e3a5c;}
 .mode-btn{flex:1;padding:6px 0;font-size:12px;font-weight:700;color:#64748b;border-bottom:2px solid transparent;}
+.mode-btn{flex:1 1 auto;white-space:nowrap;}
 .mode-btn.on{color:#93c5fd;border-bottom-color:#3b82f6;}
 .bkup-btn.restore{background:#1a3a1a;color:#4ade80;border:1px solid #2d5a2d;}
 .srv{display:block;width:100%;text-align:center;background:#112233;border-bottom:1px solid #1e3a5c;color:#94a3b8;font-size:12px;padding:5px 10px;}
@@ -202,7 +203,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v15</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v16</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -220,7 +221,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <div class="mode-bar">
   <button class="mode-btn" id="m-plan" onclick="setTab('plan')">計画</button>
   <button class="mode-btn" id="m-src" onclick="setTab('src')">入手源</button>
-  <button class="mode-btn" id="m-sch" onclick="setTab('sch')">スケジュール</button>
+  <button class="mode-btn" id="m-sch" onclick="setTab('sch')">入手スケジュール</button>
   <button class="mode-btn" id="m-pie" onclick="setTab('pie')">比率</button>
 </div>
 
@@ -267,10 +268,10 @@ button.pl-k{width:100%;font-family:inherit;}
     <div class="help-sec"><h3>② 入手源</h3><p>見出しをタップすると詳細が開閉します。左のチェックは計算に入れるかどうかの切り替えで、チェックを入れると詳細も開きます。自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡し、「今週の主要イベント」を選ぶと固定イベントの日程が自動で決まります。火晶は、主要イベントは週の日曜、そのほかのイベントは開催の最終日にまとめて計上します。日付や個数が未設定のものは計上されません。一覧にないものは下の「＋」で追加できます。</p></div>
     <div class="help-sec"><h3>錬成実験室の回数</h3><p>画面上部のサーバー日数をもとに、1日の精製回数を日付ごとに自動で切り替えて計算します。切り替わる日は攻略サイトの目安なので、ゲーム内の回数と違う場合は「自動」以外を選んでください。王国番号とサーバー日数は、画面上部の表示をタップすると変更できます。</p></div>
     <div class="help-sec"><h3>合計の見方</h3><p>各入手源の右上に、1回分の合計（毎日のものは1日分、ウィークリーカードは1週分）と、期間中の合計を表示します。</p></div>
-    <div class="help-sec"><h3>③ スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
+    <div class="help-sec"><h3>③ 入手スケジュール</h3><p>日・週・月ごとの取得数と累計を表示します。週は月曜〜日曜で、その週の主要イベントも表示します。毎週・イベントの分は名前と個数を表示し、目標に届く行は緑になります。</p></div>
     <div class="help-sec"><h3>④ 比率</h3><p>開始日から84日間（4週周期と3週周期のイベントが偏りなく入る長さ）の取得数を、入手源ごとの割合で円グラフに表示します。約5%以上の入手源を個別に色分けし、それ未満は「その他」にまとめます。</p></div>
     <div class="help-sec"><h3>期待値と幅</h3><p>錬成実験室は1回の精製で1個40%・2個30%・3個15%・4個10%・5個5%（攻略サイト掲載値）から、1回平均2.1個で計算します。結果の「幅」は、毎回最少だった場合と毎回最多だった場合の合計です（錬成実験室と灯台のみ。宝箱は期待値のまま計算）。灯台は1日24件（8件×3回）にアグネススキルの追加分を足した件数で計算します。1件あたりの確率は公開されていないため、8件で平均5個を推定値としています（幅は1件0〜2個で計算）。</p></div>
-    <div class="help-sec"><h3>計算に含まないもの</h3><p>建築時間、生肉・木材などの資材、火晶煤などの別アイテムは含みません。「入手源」「スケジュール」「比率」と画面上部の結果は、精製と建築で使う前の取得数です。</p></div>
+    <div class="help-sec"><h3>計算に含まないもの</h3><p>建築時間、生肉・木材などの資材、火晶煤などの別アイテムは含みません。「入手源」「入手スケジュール」「比率」と画面上部の結果は、精製と建築で使う前の取得数です。</p></div>
     <div class="help-sec"><h3>オフライン</h3><p>一度オンラインで開いておけば、電波がない場所でも使えます。つながるときは自動で最新版を表示します。</p></div>
     <button class="help-close" onclick="hideModal('help-modal')">閉じる</button>
   </div>
