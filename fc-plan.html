@@ -210,7 +210,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v30</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v31</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -264,12 +264,12 @@ button.pl-k{width:100%;font-family:inherit;}
   <div class="help-box">
     <div class="help-ttl">🧪 火晶・精錬火晶プラン 使い方</div>
     <div class="help-sec"><h3>計画タブ</h3><p>入手源から計算した毎日の獲得火晶を使い、精錬火晶のスーパー精製とFC6〜8の建築の計画を1日ずつ立てます。表は週の行をタップすると日別の行が開閉します。建築は上げる日の行に、使う火晶・精錬火晶と一緒に表示し、週を閉じていても建築がある日は残ります。火晶が足りない日の精製は翌日以降に回し、週の獲得を上書きした分は、その週の日別の割合で各日に割り振ります。「自動」は、目標の建築がすべて終わる週が最も早い回数を選びます。同じ週に終わるなら、火晶が多く残る回数です。</p></div>
-    <div class="help-sec"><h3>週の精製回数の選び方</h3><p>「自動」は最も早く終わる回数、「7回・20回・26回…」は次の1回から割高になる手前の効率の良い回数、「手動で入力」は1〜100回の好きな回数です。効率の良い回数には、1週間に使う火晶と手に入る精錬火晶（期待値）を表示します。最短の回数が効率の良い回数から外れているときは⚠️で知らせ、前後の効率の良い回数にした場合の完了日と火晶の消費の差を表示します。</p></div>
+    <div class="help-sec"><h3>週の精製回数の選び方</h3><p>「自動」は効率の良い回数だけから最も早く終わる回数を選びます。「7回・20回・26回…」は次の1回から割高になる手前の効率の良い回数、「手動で入力」は1〜100回の好きな回数です。効率の良い回数には、1週間に使う火晶と手に入る精錬火晶（期待値）を表示します。効率を考えずに全部の回数から選んだ最短の回数が別にあるときは、比較表に「参考：最短」として並べます。</p></div>
     <div class="help-sec"><h3>スーパー精製のルール</h3><p>週の上限は100回で、月曜にリセットします。毎日の最初の1回は火晶が半額です。週の累計20回ごとに消費と確率が変わります。週20回までは、毎日1回を守れば残りはどの曜日でも消費は同じです。週21回以上は、初日に（回数−6）回、残り6日は1回ずつが最も安くなります。開始日が週の途中のときは、1週目の半額を残り日数分だけで計算します。「スーパー精製の開始日」より前の週は精製0回で計算します。初期値の2027/1/4は見込みなので、実装日が決まったら直してください。</p></div>
     <div class="help-sec"><h3>実績の記録</h3><p>その日の作業が終わったら、今の火晶・精錬火晶・今週の精製回数・上げた建築を記録します。空欄は予定どおりとして扱います。記録すると開始日と手持ちが更新され、翌日からの計画を引き直します。まだ今日の分を受け取っていないときはチェックを外すと、今日からの計画になります。何日か空いても、記録した時点の数で引き直します。履歴では予定との差と、記録した時点の完了予定を確認できます。間違えたときは「最後の記録を取り消す」で戻せます。日付は日本時間9:00に切り替わります。</p></div>
     <div class="help-sec"><h3>段階ごとに分ける</h3><p>チェックを入れると、1つのFCを5段階に分け、火晶と精錬火晶が足りた段階から先に上げます。現在のFCは「FC5-2」（FC5から2段階進んだ状態）のように途中の段階も選べます。精錬火晶を早めに使うだけで、必要な合計は同じです。</p></div>
     <div class="help-sec"><h3>スポット的に回数を変える</h3><p>チェックを入れると、火晶に余裕がある週だけ精製を次の区切り（20・26・40・46・60・66・80・86・100回）まで上げ、毎週同じ回数より早い日に終わる組み合わせを探します。「自動」では基本の回数も一緒に選び直し、効率の良い回数や「手動」では、選んだ回数を基本にします。上げる週には↑が付きます。早く終わる組み合わせが見つからないときは、毎週同じ回数のままです。</p></div>
-    <div class="help-sec"><h3>精製回数の比較</h3><p>自動の回数と、週20回・週26回を並べます（自動以外を選んでいるときはその回数も）。「1段階上」は、今の計画より多い回数のうち、次に効率が変わる手前の回数（20・26・40・46・60・66・80・86・100回）です。「不足」は、その回数を火晶切れなしで続けて最も早い週に終えるために、今の手持ちにあと何個必要かを示します。行をタップすると、その回数の計画に切り替わり、「自動」の行をタップすると自動に戻ります。スポットのチェックは外れます。初期の定数では、21回目と27回目から精錬火晶1個あたりの火晶が上がるため、20回と26回が効率の区切りです。「自動」は完了の早さだけで選ぶので、少し遅れても火晶を節約したいときの判断に使ってください。</p></div>
+    <div class="help-sec"><h3>精製回数の比較</h3><p>自動の回数と、週20回・週26回を並べます（自動以外を選んでいるときはその回数も）。「1段階上」は、今の計画より多い回数のうち、次に効率が変わる手前の回数（20・26・40・46・60・66・80・86・100回）です。「不足」は、その回数を火晶切れなしで続けて最も早い週に終えるために、今の手持ちにあと何個必要かを示します。行をタップすると、その回数の計画に切り替わり、「自動」の行をタップすると自動に戻ります。スポットのチェックは外れます。初期の定数では、21回目と27回目から精錬火晶1個あたりの火晶が上がるため、20回と26回が効率の区切りです。「自動」は、効率の良い回数の中から完了の早さで選びます。「参考：最短」は、効率を考えずに1〜100回から選んだ最短の回数です。少し遅れても火晶を節約したいときの判断に使ってください。</p></div>
     <div class="help-sec"><h3>確率</h3><p>計画は期待値で計算するため、実際は前後します。「目標の精錬火晶に届く確率」は、計画の回数を完了週まで続けた場合の確率で、90%未満のときは「1週ずれる可能性あり」と表示します。火晶が足りず回数を減らした週は、減らした回数で計算します。</p></div>
     <div class="help-sec"><h3>① 期間と所持数</h3><p>開始日・終了日・現在の所持火晶を入力すると、終了日までに手に入る火晶の数を計算します。目標の火晶数を入れると、到達日と、終了日時点の過不足も表示します。日平均・週平均・月平均は、期間中の取得数を日数で割った値と、その7日分・30日分です。開始日の分を受け取り済みなら、開始日を翌日にしてください。</p></div>
     <div class="help-sec"><h3>② 入手源</h3><p>見出しをタップすると詳細が開閉します。左のチェックは計算に入れるかどうかの切り替えで、チェックを入れると詳細も開きます。自分が受け取っているものにチェックを入れ、個数をゲーム内の表示に合わせて直します。主要イベントは最強王国→同盟大作戦→氷原の支配者→同盟総動員の順に4週で一巡し、「今週の主要イベント」を選ぶと固定イベントの日程が自動で決まります。火晶は、主要イベントは週の日曜、そのほかのイベントは開催の最終日にまとめて計上します。日付や個数が未設定のものは計上されません。一覧にないものは下の「＋」で追加できます。</p></div>
@@ -874,10 +874,11 @@ function simulate({stock,refined=0,income,n,queue,a,r0=a,used=0,can=null,maxWeek
   }
   return {done:!q.length,weeks:weeks.length,end:days.length?days[days.length-1].d:a,crystal:c,refined:r,log:weeks};
 }
-// 完了する週が最も早い回数。同じ週なら残り火晶が多いほう
-function bestPlan(o){
+// list の中で、完了する週が最も早い回数。同じ週なら残り火晶が多いほう。自動は効率の良い回数だけから選ぶ
+const ALL_N=Array.from({length:CAP},(_,i)=>i+1);
+function bestPlan(o,list=EFF){
   let best=null;
-  for(let n=1;n<=CAP;n++){const s=simulate({...o,n,maxWeeks:best?best.weeks:MAX_WEEKS});
+  for(const n of list){const s=simulate({...o,n,maxWeeks:best?best.weeks:MAX_WEEKS});
     if(s.done&&(!best||s.weeks<best.weeks||(s.weeks===best.weeks&&s.crystal>best.crystal+1e-9))) best={n,...s};}
   return best;
 }
@@ -1153,7 +1154,7 @@ function planForm(){
     <div class="s-row"><span>微粒子などに回す分</span>${ni('dust',P.dust,`setPlNum('dust',this)`)}<span>個/週（獲得から引く）</span></div>
     <div class="s-row"><span>スーパー精製の開始日</span><input class="inp" id="pl-rs" type="date" value="${P.rs}" onchange="setPl('rs',this.value)"></div>
     ${wait?'':`<div class="s-row"><span>今週すでに精製した回数</span>${ni('used',P.used,`setPlNum('used',this,CAP)`)}<span>回</span></div>`}
-    <div class="s-row"><span>週の精製回数</span>${sel(P.auto?1:P.eff?'e'+P.n:0,[[1,'自動（最短）'],...EFF.map(n=>['e'+n,`${n}回（火晶${fmtN(weekCost(n))}→精錬${fmt1(weekEV(n))}）`]),[0,'手動で入力']],'setNMode(this.value)')}${P.auto||P.eff?'':ni('n',P.n,`setPlNum('n',this,CAP,1)`)+'<span>回</span>'}</div>
+    <div class="s-row"><span>週の精製回数</span>${sel(P.auto?1:P.eff?'e'+P.n:0,[[1,'自動（効率の良い回数で最短）'],...EFF.map(n=>['e'+n,`${n}回（火晶${fmtN(weekCost(n))}→精錬${fmt1(weekEV(n))}）`]),[0,'手動で入力']],'setNMode(this.value)')}${P.auto||P.eff?'':ni('n',P.n,`setPlNum('n',this,CAP,1)`)+'<span>回</span>'}</div>
     <div class="s-row"><button class="pl-btn" id="pl-refine" onclick="openRefine()">⚗️ 効率の良い回数の表と説明 ›</button></div>
     <label class="s-row pl-st"><input type="checkbox" id="pl-boost"${P.boost?' checked':''} onchange="setPl('boost',this.checked)"><span>スポット的に回数を変えることを考慮する（余裕がある週だけ1段上げる）</span></label>
   </div></div>
@@ -1195,25 +1196,16 @@ function spCell(o,x,t){
   const sp=spentOf(x),got=x.refined+t;
   return `<span><b class="ct-t">${fmtN(sp+o.queue.reduce((s,b)=>s+b.crystal,0))}</b><small>うち精製 ${fmtN(sp)}</small>${got>0&&sp?`<small>1個あたり ${(sp/got).toFixed(1)}</small>`:''}</span>`;
 }
-const offEff=x=>!EFF.includes(x.n)&&spentOf(x)>0;
-// 最短の回数が効率の良い回数から外れているときのお知らせ。前後の効率の良い回数にした場合との差も出す
-function effWarn(o,x){
-  const lo=EFF.filter(n=>n<x.n).pop(),hi=EFF.find(n=>n>x.n),row=n=>{
-    const y=simulate({...o,n});if(!y.done) return `<br>週${n}回：${MAX_WEEKS}週以内に完了しません`;
-    const w=y.weeks-x.weeks,c=Math.round(spentOf(y)-spentOf(x));
-    return `<br>週${n}回：${md(y.end)}完了（${w?(w>0?'＋':'−')+Math.abs(w)+'週':'同じ週'}）・火晶の消費 ${c?(c>0?'＋':'−')+fmtN(Math.abs(c))+'個':'同じ'}`;};
-  return `<div class="pl-warn" id="pl-effw">⚠️ 最短の週${x.n}回は、効率の良い回数から外れています。前後の効率の良い回数にすると：${[lo,hi].filter(Boolean).map(row).join('')}</div>`;
-}
-// 自動の回数・20回・26回・手動の回数と、それより1段階多い回数の比較
+// 自動の回数・20回・26回・手動の回数と、それより1段階多い回数の比較。全回数での最短が効率の良い回数でなければ、参考として加える
 function cmpTable(o,best,R,t,mix){
-  const up=upOf(R.n);
-  const ns=[...new Set([20,26,...(best?[best.n]:[]),R.n,...(up?[up]:[])])].sort((a,b)=>a-b);
+  const up=upOf(R.n),any=bestPlan(o,ALL_N),ref=any&&!EFF.includes(any.n)?any:null;
+  const ns=[...new Set([20,26,...(best?[best.n]:[]),R.n,...(up?[up]:[]),...(ref?[ref.n]:[])])].sort((a,b)=>a-b);
   return `<div class="grp"><div class="grp-ttl">精製回数の比較</div>
     <div class="ct-r pt-h"><span>週の回数</span><span>完了</span><span>火晶の合計消費</span><span>残り火晶</span><span>届く確率</span></div>${mix?`<div class="ct-r pt-r cur" id="ct-mix"><span><b>${mix.n}回</b><small>↑${mix.u}回</small></span><span><b>${mix.weeks}週目</b><small>${md(mix.end)} <span class="ok">−${R.end-mix.end}日</span></small></span>${spCell(o,mix,t)}<span><b>${fmtN(mix.crystal)}</b></span><span><b>${(probOf(pullsOf(mix),t,o.used)*100).toFixed(1)}%</b></span><div class="ct-s">スポット：余裕がある${mix.up.size}週だけ${mix.u}回に上げる</div></div>`:''}${ns.map(n=>{
-      const x=n===R.n?R:n===best?.n?best:{n,...simulate({...o,n})},late=best&&x.done?x.weeks-best.weeks:0,sh=shortOf(o,x);
-      const tag=[n===best?.n?'自動'+(offEff(best)?'⚠️':''):'',!S.pl.auto&&n===R.n?S.pl.eff?'選択中':'手動':'',n===up?'1段階上':''].filter(Boolean).join('・');
-      return `<div class="ct-r pt-r${n===R.n&&!mix?' cur':''}" role="button" tabindex="0" onclick="pickN(${n},${n===best?.n})" data-n="${n}"><span><b>${n}回</b>${tag?`<small>${tag}</small>`:''}</span>${x.done?`<span><b>${x.weeks}週目</b><small>${md(x.end)}${late?` <i>＋${late}週</i>`:''}</small></span>${spCell(o,x,t)}<span><b>${fmtN(x.crystal)}</b></span><span><b>${(probOf(pullsOf(x),t,o.used)*100).toFixed(1)}%</b></span>`:`<span class="ct-x">${MAX_WEEKS}週以内に完了しません</span>`}${sh?`<div class="ct-s">${sh.v?`火晶が <b>${fmtN(sh.v)}個</b> 不足（週あたり約${fmtN(sh.v/sh.f.weeks)}個）。足りれば${sh.f.weeks}週目（${md(sh.f.end)}）に完了`:'火晶の不足なし（精錬火晶が貯まりしだい完了）'}</div>`:''}</div>`;}).join('')}
-    <div class="s-ref ct-n">行をタップすると、その回数で計画を引き直します（「自動」の行で自動に戻ります）。「火晶の合計消費」は、完了までに精製と建築で使う火晶の合計です。「1個あたり」は精錬火晶1個に使う火晶（期待値）です。残り火晶は、それぞれの完了週の時点の数です。「不足」は、その回数を火晶切れなしで続け、最も早い週に終えるために、今の手持ちにあと何個必要かです。</div></div>`;
+      const x=n===R.n?R:n===best?.n?best:n===ref?.n?ref:{n,...simulate({...o,n})},late=best&&x.done?x.weeks-best.weeks:0,sh=shortOf(o,x);
+      const tag=[n===best?.n?'自動':'',n===ref?.n?'参考：最短':'',!S.pl.auto&&n===R.n?S.pl.eff?'選択中':'手動':'',n===up?'1段階上':''].filter(Boolean).join('・');
+      return `<div class="ct-r pt-r${n===R.n&&!mix?' cur':''}" role="button" tabindex="0" onclick="pickN(${n},${n===best?.n})" data-n="${n}"><span><b>${n}回</b>${tag?`<small>${tag}</small>`:''}</span>${x.done?`<span><b>${x.weeks}週目</b><small>${md(x.end)}${late?late>0?` <i>＋${late}週</i>`:` <span class="ok">−${-late}週</span>`:''}</small></span>${spCell(o,x,t)}<span><b>${fmtN(x.crystal)}</b></span><span><b>${(probOf(pullsOf(x),t,o.used)*100).toFixed(1)}%</b></span>`:`<span class="ct-x">${MAX_WEEKS}週以内に完了しません</span>`}${sh?`<div class="ct-s">${sh.v?`火晶が <b>${fmtN(sh.v)}個</b> 不足（週あたり約${fmtN(sh.v/sh.f.weeks)}個）。足りれば${sh.f.weeks}週目（${md(sh.f.end)}）に完了`:'火晶の不足なし（精錬火晶が貯まりしだい完了）'}</div>`:''}</div>`;}).join('')}
+    <div class="s-ref ct-n">行をタップすると、その回数で計画を引き直します（「自動」の行で自動に戻ります）。「自動」は効率の良い回数（${EFF.join('・')}回）だけから、最も早く終わる回数を選びます。${ref?`「参考：最短」は、効率を考えずに全部の回数から選んだ場合です。`:''}「火晶の合計消費」は、完了までに精製と建築で使う火晶の合計です。「1個あたり」は精錬火晶1個に使う火晶（期待値）です。残り火晶は、それぞれの完了週の時点の数です。「不足」は、その回数を火晶切れなしで続け、最も早い週に終えるために、今の手持ちにあと何個必要かです。</div></div>`;
 }
 function renderPlan(){
   planNow=null;$('plan').innerHTML=planForm();
@@ -1228,20 +1220,19 @@ function renderPlanOut(){
   if(!q.length) return err('上げる建築がありません。対象と目標FCを選んでください');
   const I=planInput(),o=planOpt(I,q);
   const best=bestPlan(o),U=S.pl.auto?best:{n:S.pl.n,...simulate({...o,n:S.pl.n})};
-  const mix=S.pl.boost?bestMix(o,U,S.pl.auto?Array.from({length:CAP},(_,i)=>i+1):[S.pl.n]):null,R=mix||U;
+  const mix=S.pl.boost?bestMix(o,U,S.pl.auto?EFF:[S.pl.n]):null,R=mix||U;
   const tc=q.reduce((s,b)=>s+b.crystal,0),tr=q.reduce((s,b)=>s+b.refined,0);
   planNow={R:R||simulate({...o,n:S.pl.n}),I,n:U?U.n:S.pl.n};
   if(!R) return err(`${MAX_WEEKS}週以内に完了しません。獲得火晶か目標を見直してください`);
   const sun=w=>I.mon(w)+6,pre=ordErr(ordNow());
   let h=`<div class="grp"><div class="grp-ttl">計画の結果</div><div class="result pl-r">
     <div><div class="rs-l">${S.pl.auto?'推奨の':''}週の精製回数</div><div class="rs-v" id="pl-n-out">週${R.n}回</div><div class="rs-s">${howTo(R.n)}<br>フルに回す週は火晶${fmtN(weekCost(R.n))}個 → 精錬${fmt1(weekEV(R.n))}個${mix?`<br><b class="ok">↑の${mix.up.size}週は${mix.u}回</b>：${howTo(mix.u)}（火晶${fmtN(weekCost(mix.u))}個 → 精錬${fmt1(weekEV(mix.u))}個）`:S.pl.boost&&U.done?'<br>スポットで変えても早くならないため、毎週同じ回数です':''}</div></div>
-    <div><div class="rs-l">完了</div><div class="rs-v" id="pl-done" style="color:#e2e8f0;">${R.done?`${R.weeks}週目`:'未完了'}</div><div class="rs-s">${R.done?`${ymd(R.end)}<br>残り火晶 ${fmtN(R.crystal)}個`:`${MAX_WEEKS}週以内に完了しません`}${mix?`<br><span class="ok">毎週同じ回数（${md(U.end)}）より${U.end-mix.end}日早い</span>`:''}${!S.pl.auto&&best&&(best.weeks<R.weeks||!R.done)?`<br>最短は週${best.n}回${offEff(best)?'⚠️':''}で${best.weeks}週`:''}</div></div>`;
+    <div><div class="rs-l">完了</div><div class="rs-v" id="pl-done" style="color:#e2e8f0;">${R.done?`${R.weeks}週目`:'未完了'}</div><div class="rs-s">${R.done?`${ymd(R.end)}<br>残り火晶 ${fmtN(R.crystal)}個`:`${MAX_WEEKS}週以内に完了しません`}${mix?`<br><span class="ok">毎週同じ回数（${md(U.end)}）より${U.end-mix.end}日早い</span>`:''}${!S.pl.auto&&best&&(best.weeks<R.weeks||!R.done)?`<br>効率の良い回数なら週${best.n}回で${best.weeks}週`:''}</div></div>`;
   if(R.done){
     const ns=pullsOf(R),t=tr-S.pl.ref,p=probOf(ns,t,I.used),low=p<.9;
     h+=`<div class="pl-pr"><div class="rs-l">目標の精錬火晶に届く確率（この${mix?'計画':'回数'}を${Math.max(0,R.weeks-I.sw+1)}週続けた場合）</div><div class="rs-v ${low?'ng':'ok'}" id="pl-prob">${(p*100).toFixed(1)}%</div>${low?`<div class="rs-s"><b class="ng">1週ずれる可能性あり</b>（もう1週続けると${(probOf([...ns,R.n],t,I.used)*100).toFixed(1)}%）</div>`:''}</div>`;
   }
   h+=`<div class="pl-pr rs-s">建築の必要数：火晶 ${fmtN(tc)}個・精錬火晶 ${fmtN(tr)}個／精製に使う火晶：${fmtN(spentOf(R))}個${R.done?`／火晶の合計消費：<b>${fmtN(spentOf(R)+tc)}</b>個`:''}</div></div>`;
-  if(S.pl.auto&&R.done&&offEff(R)) h+=effWarn(o,R);
   if(pre.length) h+=`<div class="pl-warn">建築の前提条件が足りません：${pre.slice(0,4).join('、')}${pre.length>4?` ほか${pre.length-4}件`:''}を上げる必要があります（対象と現在のFCを確認してください）</div>`;
   lateOf(R,q).forEach(e=>{h+=`<div class="pl-warn" data-late="${e.k}">📅 ${kName(e.k)}：指定した${md(e.d)}には建てられません（${e.c||e.r?`${[e.c?`火晶が約${fmtN(Math.ceil(e.c))}個`:'',e.r?`精錬火晶が約${fmt1(e.r)}個`:''].filter(Boolean).join('・')}不足`:e.pre?`先に建てる${kName(e.pre)}が終わっていないため`:'その週の精製に使う火晶を除くと不足'}）。今の計画で最も早いのは${e.to===null?`${MAX_WEEKS}週より後`:md(e.to)}です</div>`;});
   if(R.log.some(l=>l.late&&!l.lim)) h+='<div class="pl-warn">△ の週は、火晶が足りない日の精製を翌日以降に回しています</div>';
