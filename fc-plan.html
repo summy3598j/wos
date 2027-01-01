@@ -204,7 +204,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v25</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v26</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -337,7 +337,7 @@ const PRESET=[
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},ck:['pt'],o:{al:0,pt:0},ref:'個人戦功報酬。個数は攻略サイトの表の値'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,fixed:true,date:'2026-12-28',every:3,len:3,tr:0,df:0,
     tbl:[['勇者試練',[0,0,0,45,54]],['エピック試練',[56,58,60,63,65]],['伝説試練',[67,69,71,73]]],ref:'達成報酬の最大値（攻略サイトの表のLv.50。現在はLv.25で到達する前提）。伝説試練のHELLは個数の情報がないため手入力'},
-  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'',every:4,ck:['lucky'],o:{nm:4},ref:'不定期開催（攻略サイトでは月1〜2回・2日間）のため、パックを交換する日と間隔を入力。無課金で集まる火晶煤は1回の開催で25個（ダイヤ7,500込み）なので、煤50個のパックは2回の開催で1つ。個数は宝箱を期待値12.8個で計算した値で、中身はサーバーの進行度で変わります'},
+  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'2027-01-02',every:4,len:2,ck:['good'],o:{nm:4},ref:'個数はゲーム内の値（2027年1月1日時点）で、火晶宝箱は1個7.18個（期待値）で計算。各パックは1回の開催で1つ、ノーマルは5回まで。次回の開催日は未定で、4週ごとは仮の設定なので、決まったら受取日（最終日）を直してください。持っている火晶煤で交換できる分だけを選んでください（無課金で集まるのは1回の開催で25個ほど。攻略サイトの値）'},
 ];
 // 報酬ごとにチェックで有効・無効を選ぶ入手源。sel=条件の選択肢、items=[キー, 名前, 個数(選択した条件, 日付), 項目専用の選択肢]
 // s.ck=有効な項目、s.o=選択中の番号。amt は「その他」として加算(noAmt なら欄なし)
@@ -348,7 +348,7 @@ const AL_RANK=[ // [勝敗][スターレベル][順位]
   [[30,25,20,15,10,5],[40,30,25,20,15,10],[50,40,30,25,20,15],[60,50,40,30,25,20]]];
 const KOI_RANK=[100,80,60,50,36,24,12,8,8,6,5,5];
 const CY_PT=[[50,40,30,20,10],[40,30,20,15,10],[30,20,15,10,5]]; // [同盟順位][戦功]
-const FC_BOX=12.8; // 火晶宝箱の期待値: 5個55% 10個27% 20個10.5% 50個5.5% 100個1.5% 200個0.5%
+const FC_BOX=7.18; // 火晶宝箱の期待値（ゲーム内の確率）: 5個86.2% 10個8.5% 20個2.5% 40個1.6% 60個0.8% 100個0.4%
 const OPT={
   alliance:{noAmt:true,sel:{win:['勝利','敗北・引き分け'],star:['スターレベル1〜2','スターレベル3〜5','スターレベル6〜9','スターレベル10以上']},items:[
     ['pt','月曜 個人ポイント12.5万',()=>15],
@@ -361,11 +361,11 @@ const OPT={
   canyon:{noAmt:true,sel:{},items:[
     ['pt','個人戦功報酬',o=>CY_PT[o.al][o.pt],{al:['同盟1位','同盟2位','同盟3位'],pt:['戦功12万以上','戦功9万以上','戦功6万以上','戦功3万以上','戦功5千以上']}]]},
   reactivate:{sel:{},items:[
-    ['lucky','ラッキー（煤50）',()=>9*FC_BOX],
-    ['good','グッド（煤50）',()=>80+2*FC_BOX],
-    ['rare','レア（煤100）',()=>135+4*FC_BOX],
-    ['epic','エピック（煤200）',()=>260+8*FC_BOX],
-    ['legend','レジェンド（煤500）',()=>650+20*FC_BOX],
+    ['lucky','ラッキー（煤50）',()=>5*FC_BOX],
+    ['good','グッド（煤50）',()=>45+2*FC_BOX],
+    ['rare','レア（煤100）',()=>90+4*FC_BOX],
+    ['epic','エピック（煤200）',()=>180+8*FC_BOX],
+    ['legend','レジェンド（煤500）',()=>450+20*FC_BOX],
     ['normal','ノーマル（煤4）',o=>4*(o.nm+1),{nm:['1回','2回','3回','4回','5回']}]]},
 };
 const FANG=[6,7,8],FANG_LV=['自動','火晶Lv8解放前','火晶Lv8解放後','火晶Lv10解放後'],FANG_DAY=330; // 自動はサーバー FANG_DAY 日で Lv8解放後に切り替え
@@ -402,7 +402,7 @@ const LS_KEY=IS_BETA?'beta_fcp1':'fcp1';
 if(IS_BETA) document.getElementById('beta-badge').outerHTML='<span style="font-size:9px;font-weight:700;color:#0d1b2a;background:#f0c040;border-radius:4px;padding:0 4px;margin-left:4px;">確認版</span>';
 
 const cp=o=>JSON.parse(JSON.stringify(o));
-const defState=()=>({v:3,start:toStr(today()),end:toStr(today()+83),own:0,goal:0,tab:'plan',gran:'week',pl:defPlan(),rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
+const defState=()=>({v:4,start:toStr(today()),end:toStr(today()+83),own:0,goal:0,tab:'plan',gran:'week',pl:defPlan(),rot:{...ROT_DEF},sv0:toDay('2026-12-30')-311,kd:4137,src:cp(PRESET)});
 let S;
 const num=(v,max=1e7)=>Math.min(max,Math.max(0,parseFloat(v)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -472,6 +472,7 @@ function applyLoaded(d){
   const buy=src.find(x=>x.id==='cardbuy'),card=src.find(x=>x.id==='card');
   if(buy&&card){card.on=card.on||buy.on;card.bonus=buy.amt;card.dow=buy.dow;}
   if(!(d.v>=3)) src=src.map(toV3);
+  if(!(d.v>=4)) src.forEach(x=>{if(x.id==='reactivate'&&!x.on&&!num(x.amt)) delete x.ck;}); // 使っていなければ新しい初期値のパックにする
   const al=src.find(x=>x.id==='alliance');
   if(al&&num(al.amt)&&!src.some(x=>x.id==='trade')){ // 同盟大作戦に入れていた雪原行商の分を移す
     src.push({id:'trade',on:al.on,amt:al.amt});al.ck=al.ck||[];al.amt=0;
