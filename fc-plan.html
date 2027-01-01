@@ -204,7 +204,7 @@ button.pl-k{width:100%;font-family:inherit;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v28</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v29</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -337,7 +337,7 @@ const PRESET=[
   {id:'canyon',kind:'event',name:'🏜️ 峡谷合戦',on:false,amt:0,at:{w:['mobil'],dow:6,len:1},ck:['pt'],o:{al:0,pt:0},ref:'個人戦功報酬。個数は攻略サイトの表の値'},
   {id:'merc',kind:'event',name:'🎖️ 傭兵の名誉',on:false,amt:0,fixed:true,date:'2026-12-28',every:3,len:3,tr:0,df:0,
     tbl:[['勇者試練',[0,0,0,45,54]],['エピック試練',[56,58,60,63,65]],['伝説試練',[67,69,71,73]]],ref:'達成報酬の最大値（攻略サイトの表のLv.50。現在はLv.25で到達する前提）。伝説試練のHELLは個数の情報がないため手入力'},
-  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'2027-01-02',every:4,len:2,ck:['good'],o:{nm:4},ref:'個数はゲーム内の値（2027年1月1日時点）で、火晶宝箱は1個12.8個（ゲーム内の確率から計算した期待値。ウィークリーカードの火晶宝箱とは別）で計算。各パックは1回の開催で1つ、ノーマルは5回まで。次回の開催日は未定で、4週ごとは仮の設定なので、決まったら受取日（最終日）を直してください。火晶煤は次回に持ち越せます。無課金で集まるのは1回の開催で25個ほど（攻略サイトの値）なので、毎回は交換できない場合は、煤が貯まる間隔に合わせて周期を長くしてください'},
+  {id:'reactivate',kind:'event',name:'🔥 火晶有効化計画',on:false,amt:0,date:'2027-01-02',every:4,len:2,ck:['good'],o:{nm:4},ref:'個数はゲーム内の値（2027年1月1日時点）で、火晶宝箱は1個12.8個（ゲーム内の確率から計算した期待値。ウィークリーカードの火晶宝箱とは別）で計算。各パックは1回の開催で1つ、ノーマルは5回まで。次回の開催日は未定で、4週ごとは仮の設定なので、決まったら受取日（最終日）を直してください'},
 ];
 // 報酬ごとにチェックで有効・無効を選ぶ入手源。sel=条件の選択肢、items=[キー, 名前, 個数(選択した条件, 日付), 項目専用の選択肢]
 // s.ck=有効な項目、s.o=選択中の番号。amt は「その他」として加算(noAmt なら欄なし)
