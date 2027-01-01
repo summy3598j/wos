@@ -214,7 +214,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v34</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v35</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -1160,7 +1160,7 @@ function planForm(){
   const fcs=(v,i,k)=>sel(v,[5,6,7,8].map(f=>[f,'FC'+f]),`setB(${i},'${k}',+this.value)`);
   const curs=(x,i)=>lvSel(x.cur,x.st,`setCur(${i},this.value)`);
   const T=tiers(),wait=toDay(P.rs)!==null&&toDay(P.rs)>(toDay(S.start)??-1);
-  return `<div id="pl-rec"></div>${card('hold','火晶・精製火晶の手持ちと入手',`<div class="r-card pl-c">
+  return `<div id="pl-rec"></div>${card('hold','火晶・精錬火晶の手持ちと入手',`<div class="r-card pl-c">
     <div class="s-row"><span>手持ちの火晶 <b class="pl-w">${fmtN(S.own)}</b>（上の「現在の所持火晶」）</span></div>
     <div class="s-row"><span>手持ちの精錬火晶</span>${ni('ref',P.ref,`setPlNum('ref',this)`)}<span>個</span></div>
     <div class="s-row"><span>週の獲得火晶：入手源から計算</span><button class="pl-btn" onclick="setTab('src')">入手源を開く ›</button></div>
