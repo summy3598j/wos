@@ -214,7 +214,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v32</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v33</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -267,7 +267,8 @@ input,select{outline:none;}
 <div id="help-modal" onclick="if(event.target===this)hideModal(this.id)">
   <div class="help-box">
     <div class="help-ttl">🧪 火晶・精錬火晶プラン 使い方</div>
-    <div class="help-sec"><h3>計画タブ</h3><p>入手源から計算した毎日の獲得火晶を使い、精錬火晶のスーパー精製とFC6〜8の建築の計画を1日ずつ立てます。表は週の行をタップすると日別の行が開閉します。建築は上げる日の行に、使う火晶・精錬火晶と一緒に表示し、週を閉じていても建築がある日は残ります。火晶が足りない日の精製は翌日以降に回し、週の獲得を上書きした分は、その週の日別の割合で各日に割り振ります。「自動」は、目標の建築がすべて終わる週が最も早い回数を選びます。同じ週に終わるなら、火晶が多く残る回数です。</p></div>
+    <div class="help-sec"><h3>計画タブ</h3><p>入手源から計算した毎日の獲得火晶を使い、精錬火晶のスーパー精製とFC6〜8の建築の計画を1日ずつ立てます。表は週の行をタップすると日別の行が開閉します。建築は上げる日の行に、使う火晶・精錬火晶と一緒に表示し、週を閉じていても建築がある日は残ります。火晶が足りない日の精製は翌日以降に回し、週の獲得を上書きした分は、その週の日別の割合で各日に割り振ります。「自動」は、効率の良い回数の中から、目標の建築がすべて終わる週が最も早い回数を選びます。同じ週に終わるなら、火晶が多く残る回数です。</p></div>
+    <div class="help-sec"><h3>建築の目標と順番</h3><p>「建築物の目標設定」で、プリセットか建築ごとの目標を選びます。「建築の順番と建築日の設定」では、▲▼で順番を入れ替え、📅で建てる日を指定できます。建てる時期は「すぐ建てる」と「最強王国の週にまとめる」から選べます。必要条件を満たさない順番や目標は設定できません。</p></div>
     <div class="help-sec"><h3>週の精製回数の選び方</h3><p>「自動」は効率の良い回数だけから最も早く終わる回数を選びます。「7回・20回・26回…」は次の1回から割高になる手前の効率の良い回数、「手動で入力」は1〜100回の好きな回数です。効率の良い回数には、1週間に使う火晶と手に入る精錬火晶（期待値）を表示します。効率を考えずに全部の回数から選んだ最短の回数が別にあるときは、比較表に「参考：最短」として並べます。</p></div>
     <div class="help-sec"><h3>スーパー精製のルール</h3><p>週の上限は100回で、月曜にリセットします。毎日の最初の1回は火晶が半額です。週の累計20回ごとに消費と確率が変わります。週20回までは、毎日1回を守れば残りはどの曜日でも消費は同じです。週21回以上は、初日に（回数−6）回、残り6日は1回ずつが最も安くなります。開始日が週の途中のときは、1週目の半額を残り日数分だけで計算します。「スーパー精製の開始日」より前の週は精製0回で計算します。初期値の2027/1/4は見込みなので、実装日が決まったら直してください。</p></div>
     <div class="help-sec"><h3>実績の記録</h3><p>その日の作業が終わったら、今の火晶・精錬火晶・今週の精製回数・上げた建築を記録します。空欄は予定どおりとして扱います。記録すると開始日と手持ちが更新され、翌日からの計画を引き直します。まだ今日の分を受け取っていないときはチェックを外すと、今日からの計画になります。何日か空いても、記録した時点の数で引き直します。履歴では予定との差と、記録した時点の完了予定を確認できます。間違えたときは「最後の記録を取り消す」で戻せます。日付は日本時間9:00に切り替わります。</p></div>
@@ -1050,7 +1051,7 @@ function ordHtml(){
   const L=ordNow();if(!L.length) return '';
   const D=planNow?builtOf(planNow.R):{},n=L.filter(k=>S.pl.at[k]).length;
   const st=S.pl.bw==='state',W=[...'月火水木金土日'].map((x,i)=>[i,i===6?'日曜だけ':`${x}曜から`]);
-  return card('ord','建築の順番と日付',`<div class="r-card pl-c">
+  return card('ord','建築の順番と建築日の設定',`<div class="r-card pl-c">
     <div class="s-row"><span>建てる時期</span>${sel(S.pl.bw,[['now','すぐ建てる'],['state','最強王国の週にまとめる']],`setPl('bw',this.value)`)}${st?sel(S.pl.bd,W,`setPl('bd',+this.value)`):''}</div>
     ${st?'<div class="s-ref">選んだ曜日からその週の日曜までに建てます。1週間に何件も建てるため、加速を使う前提です。日付を指定した建築は、指定日を優先します。</div>':''}
     <div class="s-ref">▲▼で順番を入れ替えます。📅で建てる日を指定でき、その日まで後ろの建築も待ちます。</div>
@@ -1159,7 +1160,7 @@ function planForm(){
   const fcs=(v,i,k)=>sel(v,[5,6,7,8].map(f=>[f,'FC'+f]),`setB(${i},'${k}',+this.value)`);
   const curs=(x,i)=>lvSel(x.cur,x.st,`setCur(${i},this.value)`);
   const T=tiers(),wait=toDay(P.rs)!==null&&toDay(P.rs)>(toDay(S.start)??-1);
-  return `<div id="pl-rec"></div>${card('hold','手持ちと獲得',`<div class="r-card pl-c">
+  return `<div id="pl-rec"></div>${card('hold','火晶・精製火晶の手持ちと入手',`<div class="r-card pl-c">
     <div class="s-row"><span>手持ちの火晶 <b class="pl-w">${fmtN(S.own)}</b>（上の「現在の所持火晶」）</span></div>
     <div class="s-row"><span>手持ちの精錬火晶</span>${ni('ref',P.ref,`setPlNum('ref',this)`)}<span>個</span></div>
     <div class="s-row"><span>週の獲得火晶：入手源から計算</span><button class="pl-btn" onclick="setTab('src')">入手源を開く ›</button></div>
@@ -1170,7 +1171,7 @@ function planForm(){
     <div class="s-row"><button class="pl-btn" id="pl-refine" onclick="openRefine()">⚗️ 効率の良い回数の表と説明 ›</button></div>
     <label class="s-row pl-st"><input type="checkbox" id="pl-boost"${P.boost?' checked':''} onchange="setPl('boost',this.checked)"><span>スポット的に回数を変えることを考慮する（余裕がある週だけ1段上げる）</span></label>
   </div>`)}
-  ${card('bld','対象の建築',`<div class="r-card pl-c">
+  ${card('bld','建築物の目標設定',`<div class="r-card pl-c">
     <div class="s-row"><span>プリセット</span>${sel(preNow(),[['','自分で設定'],...BPRE.map(x=>[x.id,x.name])],'setPre(this.value)')}</div>
     <label class="s-row pl-st"><input type="checkbox" id="pl-step"${P.step?' checked':''} onchange="setPl('step',this.checked)"><span>建築を段階ごと（1FC＝5段階）に分ける</span></label>
     <div class="s-row"><span>目標を一括</span>${[6,7,8].map(f=>`<button class="pl-btn" onclick="allTgt(${f})">FC${f}</button>`).join('')}</div>
@@ -1249,7 +1250,7 @@ function renderPlanOut(){
   if(R.log.some(l=>l.lim)) h+='<div class="pl-warn">※ の週は、火晶が足りないため精製回数を減らしています</div>';
   const bl=b=>grpB(b).map(x=>`<div class="pt-b">🔨 ${x.name} ${stgB(x)}<span>火晶 −${fmtN(x.crystal)}・精錬 −${fmtN(x.refined)}</span></div>`).join('');
   const side=`<span class="pt-op">${Object.keys(S.pl.ov).length?'<button class="pl-btn" onclick="clearOv()">獲得の上書きを消す</button>':''}<button class="pl-btn" onclick="wkAll(${R.weeks})">${R.log.every(l=>wkOpen.has(l.week))?'すべて閉じる':'すべて開く'}</button></span>`;
-  h=card('res','計画の結果',h,shut('res')?`週${R.n}回・${R.done?`${R.weeks}週目 ${ymd(R.end)}に完了`:'未完了'}`:'')+cmpTable(o,best,U,tr-S.pl.ref,mix)+card('days','日別の計画',`
+  h=card('res','計算結果',h,shut('res')?`週${R.n}回・${R.done?`${R.weeks}週目 ${ymd(R.end)}に完了`:'未完了'}`:'')+cmpTable(o,best,U,tr-S.pl.ref,mix)+card('days','建築スケジュール',`
     <div class="pt-h pt-r"><span>週・日</span><span>獲得火晶</span><span>精製</span><span>残り</span></div>${R.log.map(l=>{
       const k=toStr(I.mon(l.week)),ov=S.pl.ov[k],op=wkOpen.has(l.week);
       return `<div class="pt-r wk"><div class="pt-m">${mainOf(I.mon(l.week)).name}</div><button class="pt-w" aria-expanded="${op}" onclick="togWk(${l.week})"><b>${op?'▼':'▶'} ${l.week}週目</b><br>${md(l.days[0].d)}〜${md(sun(l.week))}</button>
