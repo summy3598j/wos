@@ -214,7 +214,7 @@ input,select{outline:none;}
 <body>
 
 <div class="hdr">
-  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v33</span><span id="beta-badge"></span></h1>
+  <h1>🧪 火晶・精錬火晶プラン <span style="font-size:9px;color:#64748b;font-weight:400;">v34</span><span id="beta-badge"></span></h1>
   <button class="hdr-btn" onclick="showModal('help-modal')">？</button>
   <button class="hdr-btn" onclick="showBackup()">💾</button>
   <button class="hdr-btn" onclick="clearAll()">クリア</button>
@@ -707,7 +707,7 @@ function renderCalc(){
   if(S.tab==='plan') renderPlan();
   if(S.tab==='pie') renderPie();
   const R=calc();
-  $('srv').innerHTML=`${S.kd?`🏰 <b>${S.kd}</b> 王国　`:''}サーバー <b>${today()-S.sv0}</b> 日目`;
+  $('srv').innerHTML=`${S.kd?`🏰 <b>${S.kd}</b> 王国　`:''}サーバー <b>${today()-S.sv0}</b> 日目（推定）`;
   ['day','week','month'].forEach(g=>{$('g-'+g).className=S.gran===g?'on':'';});
   S.src.forEach(s=>{
     const el=$('sum-'+s.id);
