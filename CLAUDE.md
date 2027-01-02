@@ -25,6 +25,7 @@ wos/
 ├── alliance-roster.html       # 同盟名簿ビューア（.xlsx/.csv を読み込み、並べ替え・列の表示切替・絞り込み・集計。xlsx は外部ライブラリなしで解析）
 ├── war-academy.html           # 戦争学園計算（研究: 盾兵10項目 ／ 建物: 火晶強化。火晶計算ツールと同じ式。データは公式Wiki）
 ├── fc-plan.html              # 火晶・精錬火晶プラン（入手源ごとの火晶の取得予定と、精錬火晶のスーパー精製・FC6〜8建築の日別計画。入手源の個数の初期値は、ゲーム内・攻略サイト・体感の値が混在。旧 fc-schedule.html は廃止し、このツールに一本化した）
+├── total-plan.html           # 火晶 総合プラン（開発中・確認版のみ）。fc-plan.html を土台に、建築の火晶・精錬火晶・資材・建築時間（FC1〜10、枠1〜2、加速）を1つの日程にまとめる統合ツール。次の段階で戦争学園の研究と微粒子交換、その次に資材の生産量をつなぐ。完成して確認が済むまで、元の4ツールは残す
 ├── beta/sw.js                 # 確認版（gh-pages の beta/）用：旧SWの登録解除のみ
 ├── beta/fc-plan-sw.js         # 確認版の fc-plan.html 専用のオフライン対応（network-first、スコープは fc-plan.html のみ）
 ├── src/                       # hero-gear-calc.html のロジックの TypeScript 版 + テスト（Jest）
@@ -71,7 +72,7 @@ git diff --name-status origin/<開発ブランチ名> origin/gh-pages -- index.h
 - `beta/sw.js` は登録を解除するだけの Service Worker。以前の `beta/` は本番と同じ cache-first の SW を `beta/` スコープで登録していたため、スマホに古い確認版が残り続けていた。これを差し替えて解除させる（反映後、1回目の再読み込みで解除され、2回目から新しい確認版が表示される）。確認版のページ自体は SW を登録しない。例外は `fc-plan.html` で、`beta/fc-plan-sw.js` を `fc-plan.html` だけのスコープで登録する。network-first なのでオンラインなら常に最新の確認版が出る（本番では他のツールと同じ `sw.js` を登録する）。
 - 確認版と本番は同一オリジンなので localStorage を共有する。確認版で本番データを壊さないよう、パスに `/beta/` を含むときは保存キーを分ける（`fc-calculator.html` では `IS_BETA` 判定で `fc3` → `beta_fc3`）。確認版はヘッダーに「確認版」バッジを表示する。本番データで確認したいときは 💾 バックアップを本番でコピーし確認版で復元する。
 - `beta/` のURLは本番 `sw.js` の `APP_URLS` に含まれないため、本番の SW にもキャッシュされない（ただし GitHub Pages のHTTPキャッシュで反映に数分かかることがある）。
-- 現時点で確認版対応済みなのは `fc-calculator.html`・`war-academy.html`（`wa1` → `beta_wa1`）・`resource-calc.html`（`wos_resource_calc_v2` → `beta_wos_resource_calc_v2`）・`alliance-roster.html`（`roster1` → `beta_roster1`）・`fc-plan.html`（`fcp1` → `beta_fcp1`）・`index.html`（保存データなし。SW登録スキップとバッジのみ）。`index.html` は `beta/` 配下では、`BETA_READY` に入っていないツールへのリンクを本番（`../`）に書き換える。確認版対応したツールは `BETA_READY` に追加すること。ホームのカードのバージョン表示は、各ツールのバージョンに合わせて上げる。`gh-pages` の `beta/` に残っている他のページ（gear-gem-calculator / heal-calculator）は旧来のコピーで、保存キーが本番と共通。これらを `beta/` で確認する場合は、先に同じ対応（保存キー分離・SW登録スキップ・バッジ）を入れてからコピーすること。新しいページは最初からこの対応を入れる。
+- 現時点で確認版対応済みなのは `fc-calculator.html`・`war-academy.html`（`wa1` → `beta_wa1`）・`resource-calc.html`（`wos_resource_calc_v2` → `beta_wos_resource_calc_v2`）・`alliance-roster.html`（`roster1` → `beta_roster1`）・`fc-plan.html`（`fcp1` → `beta_fcp1`）・`total-plan.html`（`tp1` → `beta_tp1`。まだ本番には置かない）・`index.html`（保存データなし。SW登録スキップとバッジのみ）。`index.html` は `beta/` 配下では、`BETA_READY` に入っていないツールへのリンクを本番（`../`）に書き換える。確認版対応したツールは `BETA_READY` に追加すること。ホームのカードのバージョン表示は、各ツールのバージョンに合わせて上げる。`gh-pages` の `beta/` に残っている他のページ（gear-gem-calculator / heal-calculator）は旧来のコピーで、保存キーが本番と共通。これらを `beta/` で確認する場合は、先に同じ対応（保存キー分離・SW登録スキップ・バッジ）を入れてからコピーすること。新しいページは最初からこの対応を入れる。
 
 ## ブランチ運用
 
